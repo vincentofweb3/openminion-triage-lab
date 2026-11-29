@@ -20,7 +20,7 @@ openminion setup --provider openai --model gpt-4o-mini --no-chat
 
 `openminion setup` never asks for the key on the command line: the SDK reads it from the
 environment or from the config file `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+openminion/modules/llm/providers/factory.py]`.
 Keep the key in the environment or in `~/.openminion/agents.json`. Never in this repository.
 
 ### A local provider
@@ -38,7 +38,7 @@ openminion setup --provider ollama --model qwen2.5:3b --no-chat
 Every provider adapter in the SDK posts to a chat completions endpoint, so a gateway that
 only serves `/v1/responses` cannot be used directly
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+openminion/modules/llm/providers/openai/adapter.py]`.
 This project ships a small protocol bridge for that case. It is a transport, not an agent:
 the SDK still runs the agent, the tool loop and the policy layer, the bridge only translates
 the request and the response.
@@ -82,7 +82,7 @@ uv run openminion-triage doctor --config ~/.openminion/agents.json --check-turn
 ```
 
 The command shells out to `openminion doctor --json` and passes the exit code back
-`[VERIFIED: local file /home/vincent/dorahacks-2026/03-cortensor-openminion/src/openminion_triage/cli.py]`.
+`[VERIFIED: local file src/openminion_triage/cli.py]`.
 
 ## 3. Run the triage
 

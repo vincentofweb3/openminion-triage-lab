@@ -19,7 +19,7 @@ The brain asks the model for a `task_update` sidecar on the entry response and v
 before the tool call is replayed. A condition in that sidecar may carry a `question_quote`,
 and the SDK accepts it only when it is exactly the pending clarification question
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+openminion/modules/brain/loop/context/task_delta.py]`.
 
 Two models that follow the contract well enough to call `read_issue` with the right
 arguments still put a `question_quote` on a condition. The SDK then rejects the whole
@@ -52,7 +52,7 @@ reported as a contract violation.
 
 Actual: `ValueError: Answer context must match the pending clarification question`
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+openminion/modules/brain/loop/context/task_delta.py]`.
 
 **Product feedback.** Either drop a `question_quote` that is not the pending question instead
 of rejecting the whole sidecar, or report the rejected sidecar as a model contract
@@ -68,7 +68,7 @@ user did ask clearly, and the agent did read the issue.
 not sent to the provider; the model is asked for the SDK's own finalization shape
 (`final_answer`, `next_action`, `satisfied`) instead
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+openminion/api/agent.py]`.
 
 A model that answers correctly in prose fails the turn:
 
@@ -91,7 +91,7 @@ Every adapter posts to a chat completions endpoint: the OpenAI adapter to
 `{base_url}/chat/completions`, the OpenRouter adapter to `{base_url}/chat/completions`, the
 Cortensor adapter to `{base_url}/chat/completions` or `{base_url}/completions`, the Anthropic
 adapter to `{base_url}/messages` `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+openminion/modules/llm/providers/openai/adapter.py]`.
 
 The gateway we tested serves the Responses API only and answers a chat completions request
 with `400` and `模型 gpt-6.2-sol 不支持 /v1/chat/completions 接口，请改用 /v1/responses`,
@@ -111,7 +111,7 @@ The gateway answers a request without a client marker with
 support for assistance at https://discord.gg/HgekCyHJqB"}`. The same request with an
 `originator` header is served `[VERIFIED: local environment]`. The SDK sends
 `User-Agent: OpenMinion/1.0` and no other marker `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/transport/http.py]`.
+openminion/modules/llm/providers/transport/http.py]`.
 
 **Product feedback.** Let the provider config carry extra headers, for example
 `providers.openai.headers`, and send them with every request. The same request would then
@@ -139,7 +139,7 @@ A provider without a credential raises `ProviderError` while the runtime is bein
 before any request is sent: `OpenAI provider selected but API key is missing. Set
 providers.openai.api_key or export OPENMINION_TRIAGE_ABSENT.`
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+openminion/modules/llm/providers/factory.py]`.
 
 **Product feedback.** A configuration error and a provider error are different failures and
 should not share an exception class, or the message should carry a machine readable reason.

@@ -14,11 +14,11 @@
 - `AgentOutputValidationError` is raised by `Agent._coerce_output` when the reply does not
   validate against `output_type`, and it carries the raw text and the pydantic error
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+  openminion/api/agent.py]`.
 - `Agent._build_payload` sends the instructions as `override_system_prompt`, the tools as
   `allowed_tools` and the pinned tools as `forced_tools`
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+  openminion/api/agent.py]`.
 - The `tool` decorator accepts `name`, `description`, `min_scope`, `dangerous`, `idempotent`,
   `tags` and `capabilities`, and attaches `tool_decl`, `tool_family_spec` and `tool_args_model`
   to the decorated function
@@ -30,30 +30,30 @@
   `dangerous` and `idempotent`, and a `READ_ONLY` tool becomes risk class `read`, side effects
   `none`, reversibility `reversible`, `default_confirm` false
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/policy/runtime/action_policy.py]`.
+  openminion/modules/policy/runtime/action_policy.py]`.
 - `subagent(parent, ...)` builds a child agent that shares the parent's runtime, and it refuses
   a developer memory grant with `ValueError: developer subagent memory grants are not bound in v1`
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/handoff.py]`.
+  openminion/api/handoff.py]`.
 - `TurnTimeoutError` is raised by the runtime ingress when a turn exceeds its budget, and the
   message formats the budget with two decimals
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/services/runtime/ingress/execution.py]`.
+  openminion/services/runtime/ingress/execution.py]`.
 - `ProviderError` is raised while the runtime is built when the selected provider has no
   credential, before any request is sent
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+  openminion/modules/llm/providers/factory.py]`.
 - `ConfigError` and `UnknownProfileError` are public exports of `openminion.base.config`, and
   an agent id outside the config catalog raises `UnknownProfileError`
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/base/config/base.py]`.
+  openminion/base/config/base.py]`.
 - The supported providers are `anthropic`, `echo`, `openrouter`, `groq`, `cerebras`, `ollama`,
   `openai`, `claude` and `cortensor`; an empty agent catalog falls back to `echo`
   `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
 - The `echo` provider always uses the model id `echo` and returns the last user message as
   plain text with an empty tool call list
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/echo/adapter.py]`.
+  openminion/modules/llm/providers/echo/adapter.py]`.
 - `openminion setup --provider` presets include `openai`, `anthropic`, `openrouter`, `ollama`,
   `cerebras`, `groq`, `cortensor-portal`, `xai`, `mistral`, `together` and the two custom
   endpoint presets; the `ollama` preset needs no credential
@@ -90,15 +90,15 @@
   `{base_url}/completions`, and the Anthropic provider to `{base_url}/messages`; no adapter in
   the SDK posts to `{base_url}/responses`
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+  openminion/modules/llm/providers/openai/adapter.py]`.
 - The SDK's brain accepts a `question_quote` on a task condition only when it is exactly the
   pending clarification question, and any other value raises `ValueError: Answer context must
   match the pending clarification question`
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+  openminion/modules/brain/loop/context/task_delta.py]`.
 - `Agent(output_type=...)` validates the final text after the turn and does not send the schema
   to the provider `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+  openminion/api/agent.py]`.
 - A live turn against `gpt-6.2-sol` completed through the SDK with 4 llm calls, 1 tool call
   and a validated `TriageDecision` `[VERIFIED: local file
   reports/runs/ISS-101-20261129T163407Z.json]`.

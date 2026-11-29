@@ -103,7 +103,7 @@ Each one was observed by running the code, not by reading the SDK.
 `output_type=TriageDecision` needs a reply that parses as the schema. The SDK's own echo
 provider answers with the last user message as plain text and never emits a tool call
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/echo/adapter.py]`.
+openminion/modules/llm/providers/echo/adapter.py]`.
 
 Reproduction:
 
@@ -121,7 +121,7 @@ tested offline. It needs a provider that supports schema constrained output.
 
 The SDK raises `ProviderError` while it builds the runtime, not while it calls the provider
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+openminion/modules/llm/providers/factory.py]`.
 
 Reproduction: point the config at a provider whose credential variable is not set.
 
@@ -148,7 +148,7 @@ misconfiguration from an outage.
 ### 3. The turn timeout message hides the budget it used
 
 The SDK formats the timeout with two decimals `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/services/runtime/ingress/execution.py]`.
+openminion/services/runtime/ingress/execution.py]`.
 
 Reproduction:
 
@@ -182,7 +182,7 @@ declarations but cannot be observed end to end without a provider that requests 
 The SDK resolves its configuration from a file, not from constructor arguments, and the
 agent id must exist in that file's catalog
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+openminion/api/agent.py]`.
 
 Reproduction:
 
@@ -198,7 +198,7 @@ Valid profiles: 'triage'.`
 
 `UnknownProfileError` is a `ConfigError`, not a `ProviderError`, a `TurnTimeoutError` or an
 `AgentOutputValidationError` `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/base/config/base.py]`.
+openminion/base/config/base.py]`.
 
 Reproduction:
 
@@ -220,7 +220,7 @@ a wrong agent id. This project now catches `ConfigError` as well and maps it to
 With postponed annotations, the decorator evaluates the argument annotations in the module
 namespace of the decorated function
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/tools/decorator.py]`.
+openminion/tools/decorator.py]`.
 
 Reproduction:
 
@@ -247,7 +247,7 @@ The SDK's brain asks the model for a `task_update` sidecar on the entry response
 validates it before it replays the tool call. A condition in that sidecar may carry a
 `question_quote`, but only the exact pending clarification question is accepted
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+openminion/modules/brain/loop/context/task_delta.py]`.
 
 Reproduction: run a live turn against a model that attaches a `question_quote` to a
 condition. The validation of the sidecar alone reproduces the failure:
@@ -290,7 +290,7 @@ Every provider adapter posts to a chat completions endpoint: the OpenAI adapter 
 Cortensor adapter to `{base_url}/chat/completions` or `{base_url}/completions`, and the
 Anthropic adapter to `{base_url}/messages`
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+openminion/modules/llm/providers/openai/adapter.py]`.
 
 Reproduction: point the OpenAI provider at a gateway that only serves the Responses API.
 
@@ -333,7 +333,7 @@ maps a named tool choice to `required`, which is the same intent.
 is never sent to the provider; the model is asked for the SDK's own finalization shape
 (`final_answer`, `next_action`, `satisfied`) instead
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+openminion/api/agent.py]`.
 
 Reproduction: run a live turn with instructions that ask for a decision but do not ask for
 JSON.
@@ -383,7 +383,7 @@ minutes with the machine load above 20 on 4 cores `[VERIFIED: local environment]
 - Delegated memory stays skipped in both modes: the SDK refuses to bind a developer subagent
   memory grant in v1, so the feature cannot be exercised at all
   `[VERIFIED: local file
-  /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/handoff.py]`.
+  openminion/api/handoff.py]`.
 - The bridge drops the `question_quote` field of a task sidecar, so the clarification resume
   path, where that field is meaningful, was not exercised live `[UNKNOWN]`.
 - How a turn behaves on a provider that honours `forced_tools` and the schema natively, with

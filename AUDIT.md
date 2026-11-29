@@ -115,7 +115,7 @@ on 4 cores `[VERIFIED: local environment]`.
 The gateway used for the live run serves the OpenAI Responses API only, and every provider
 adapter in the SDK posts to a chat completions endpoint
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+openminion/modules/llm/providers/openai/adapter.py]`.
 `src/openminion_triage/bridge.py` translates the two wire formats and adds the client marker
 the gateway requires.
 
@@ -147,7 +147,7 @@ the gateway requires.
 8. One wrong field in the task sidecar turns the whole turn into a clarification, because the
    SDK accepts a `question_quote` only when it is the exact pending clarification question
    `[VERIFIED: local file
-   /home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+   openminion/modules/brain/loop/context/task_delta.py]`.
 9. No provider adapter in the SDK speaks the Responses API, so a Responses only gateway cannot
    be used directly and the request path cannot be configured.
 10. The gateway used for the live run refuses a request that does not name a known client with

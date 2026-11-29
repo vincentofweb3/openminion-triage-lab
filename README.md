@@ -67,16 +67,20 @@ put on screen, is in `docs/LIVE-RUN.md`.
 No provider adapter in the SDK posts to `/v1/responses`, so a gateway that serves only the
 Responses API needs a transport in front of it
 `[VERIFIED: local file
-/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+openminion/modules/llm/providers/openai/adapter.py]`.
 This project ships one, `src/openminion_triage/bridge.py`. It is a protocol translator, not an
 agent: the SDK still runs the agent, the tool loop and the policy layer.
 
 ```bash
 export OPENAI_API_KEY=...
 uv run openminion-triage bridge --port 8765 --upstream https://agentrouter.org/v1
+cp examples/agents-agentrouter.example.json .openminion/agents-agentrouter.json
 uv run openminion-triage run --issue ISS-101 --live \
   --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 1800
 ```
+
+The example config names the key environment variable and points at the bridge. It holds no
+secret, and this project never writes a key to disk.
 
 ## The one command workflow
 
@@ -158,6 +162,7 @@ src/openminion_triage/receipt.py      run receipt model and markdown rendering
 src/openminion_triage/bridge.py       chat completions to responses protocol bridge
 src/openminion_triage/cli.py          command line interface
 fixtures/issues.json                  the sample corpus
+examples/                            an OpenMinion config that names the key env var
 tests/                                unit tests, all offline
 docs/DEMO.md                          the 3 minute demo script
 docs/WHAT-WE-LEARNED.md                the product feedback note
