@@ -1,0 +1,422 @@
+{
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "mode": "live",
+  "generated_at": "2026-11-29T16:40:34.739031+00:00",
+  "summary": {
+    "probes": 18,
+    "exercised": 16,
+    "failed": 0,
+    "skipped": 2,
+    "runs": 6
+  },
+  "probes": [
+    {
+      "name": "agent_creation_instructions",
+      "status": "exercised",
+      "detail": "agent id triage, instructions length 889"
+    },
+    {
+      "name": "agent_creation_tools",
+      "status": "exercised",
+      "detail": "registered tools ['read_issue', 'list_issues', 'issue_stats']"
+    },
+    {
+      "name": "agent_creation_forced_tools",
+      "status": "exercised",
+      "detail": "forced tools ['read_issue']"
+    },
+    {
+      "name": "custom_read_only_tool_scope",
+      "status": "exercised",
+      "detail": "scope map {'read_issue': 'READ_ONLY', 'list_issues': 'READ_ONLY', 'issue_stats': 'READ_ONLY'}"
+    },
+    {
+      "name": "tool_idempotency",
+      "status": "exercised",
+      "detail": "idempotent flags {'read_issue': True, 'list_issues': True, 'issue_stats': True}, policy classification {'read_issue': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}, 'list_issues': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}, 'issue_stats': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}}"
+    },
+    {
+      "name": "plain_turn",
+      "status": "exercised",
+      "detail": "session cfb83164a6c24dca84605719c97e9d10, llm calls 5, tools called ['read_issue']"
+    },
+    {
+      "name": "session_id_pinning",
+      "status": "exercised",
+      "detail": "session id echoed back unchanged"
+    },
+    {
+      "name": "run_state_and_stats",
+      "status": "exercised",
+      "detail": "run state completed, stats {'input_tokens': 16040, 'output_tokens': 3739, 'cache_read_tokens': 0, 'llm_calls': 5, 'tool_calls': 1, 'tool_errors': 0, 'duration_ms': 65747}"
+    },
+    {
+      "name": "output_type_validation",
+      "status": "exercised",
+      "detail": "the reply validated against TriageDecision: high"
+    },
+    {
+      "name": "agent_output_validation_error",
+      "status": "skipped",
+      "detail": "the reply validated, so the validation error path was not reached"
+    },
+    {
+      "name": "forced_tools",
+      "status": "exercised",
+      "detail": "a turn with forced_tools=[read_issue] completed, tools called ['read_issue']"
+    },
+    {
+      "name": "subagent_delegation",
+      "status": "exercised",
+      "detail": "child session d2fc8e2fb6a148979fbc294295fabaa0, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-3191d56a791d"
+    },
+    {
+      "name": "provider_error_path",
+      "status": "exercised",
+      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_0e2ac08d."
+    },
+    {
+      "name": "turn_timeout_path",
+      "status": "exercised",
+      "detail": "the SDK raised TurnTimeoutError: Turn execution timed out after 0.00 seconds."
+    },
+    {
+      "name": "tool_execution",
+      "status": "exercised",
+      "detail": "the provider called ['read_issue'] through the SDK tool registry"
+    },
+    {
+      "name": "delegated_memory",
+      "status": "skipped",
+      "detail": "delegated memory grants are not bindable in SDK v1; the SDK refused the grant with 'developer subagent memory grants are not bound in v1'"
+    },
+    {
+      "name": "unknown_agent_profile",
+      "status": "exercised",
+      "detail": "the SDK raised UnknownProfileError: Unknown agent profile 'probe-agent-not-in-catalog'. Valid profiles: 'triage'."
+    },
+    {
+      "name": "error_classification",
+      "status": "exercised",
+      "detail": "ProviderError, TurnTimeoutError, AgentOutputValidationError and ConfigError map to {'provider_error': 'provider_error', 'turn_timeout': 'turn_timeout', 'output_validation': 'output_validation', 'config_error': 'config_error'}"
+    }
+  ],
+  "runs": [
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: {\n\"issue_id\": \"ISS-101\",\n\"severity\": \"high\",\n\"category\": \"startup bug\",\n\"summary\": \"The Python application fails to start when its config file is missing.\",\n\"next_action\": \"Handle the missing config by creating a default config and continuing startup, and add a regression test for this case.\",\n\"confidence\": 0.98,\n\"evidence\": [\n\"ISS-101 reports that an unhandled FileNotFoundError aborts startup instead of creating a default config.\",\n\"The tracker records a 100% reproduction rate and 12 user reports.\",\n\"Tracker labels: bug, startup, python.\"\n]\n}",
+      "decision": null,
+      "session_id": "cfb83164a6c24dca84605719c97e9d10",
+      "run_id": "bd01fd0223c2449fae49cba3fc87941a",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 16040,
+        "output_tokens": 3739,
+        "cache_read_tokens": 0,
+        "llm_calls": 5,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 65747
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "observations": [
+        {
+          "sequence": 1,
+          "tool": "read_issue",
+          "arguments": {
+            "issue_id": "ISS-101"
+          },
+          "facts": {
+            "id": "ISS-101",
+            "title": "Crash on startup when the config file is missing",
+            "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+            "labels": [
+              "bug",
+              "startup",
+              "python"
+            ],
+            "language": "python",
+            "signals": {
+              "reproduction_rate": 1.0,
+              "user_reports": 12.0
+            }
+          },
+          "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+        }
+      ],
+      "metadata": {
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "5",
+        "tool_calls_count": "1",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "65747"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: {\n\"issue_id\": \"ISS-101\",\n\"severity\": \"high\",\n\"category\": \"startup bug\",\n\"summary\": \"The Python application aborts on startup with an unhandled FileNotFoundError when its config file is missing.\",\n\"next_action\": \"Handle the missing file by creating a default config, and add a regression test that verifies startup succeeds without an existing config file.\",\n\"confidence\": 0.98,\n\"evidence\": [\n\"The ISS-101 record says the process aborts instead of creating a default config.\",\n\"The issue record lists a 100% reproduction rate and 12 user reports.\"\n]\n}",
+      "decision": null,
+      "session_id": "probe-session-001",
+      "run_id": "624c6f32608f4e48a9e4c107d038f30b",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 12301,
+        "output_tokens": 3134,
+        "cache_read_tokens": 0,
+        "llm_calls": 4,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 42185
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "observations": [
+        {
+          "sequence": 1,
+          "tool": "read_issue",
+          "arguments": {
+            "issue_id": "ISS-101"
+          },
+          "facts": {
+            "id": "ISS-101",
+            "title": "Crash on startup when the config file is missing",
+            "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+            "labels": [
+              "bug",
+              "startup",
+              "python"
+            ],
+            "language": "python",
+            "signals": {
+              "reproduction_rate": 1.0,
+              "user_reports": 12.0
+            }
+          },
+          "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+        }
+      ],
+      "metadata": {
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "4",
+        "tool_calls_count": "1",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "42185"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: {\n\"issue_id\": \"ISS-101\",\n\"severity\": \"high\",\n\"category\": \"startup bug\",\n\"summary\": \"The Python process crashes on startup when the config file is missing.\",\n\"next_action\": \"Prioritize creating a default config when the file is missing, and add a regression test that verifies startup succeeds without an existing config.\",\n\"confidence\": 0.98,\n\"evidence\": [\n\"The ISS-101 description says an unhandled FileNotFoundError aborts the process instead of creating a default config.\",\n\"ISS-101 records a 100% reproduction rate and 12 user reports.\",\n\"ISS-101 is labeled bug, startup, and python.\"\n]\n}",
+      "decision": {
+        "issue_id": "ISS-101",
+        "severity": "high",
+        "category": "startup bug",
+        "summary": "The Python process crashes on startup when the config file is missing.",
+        "next_action": "Prioritize creating a default config when the file is missing, and add a regression test that verifies startup succeeds without an existing config.",
+        "confidence": 0.98,
+        "evidence": [
+          "The ISS-101 description says an unhandled FileNotFoundError aborts the process instead of creating a default config.",
+          "ISS-101 records a 100% reproduction rate and 12 user reports.",
+          "ISS-101 is labeled bug, startup, and python."
+        ]
+      },
+      "session_id": "1f39a09103784494a457d3916b66d733",
+      "run_id": "b6616e7710d84714be3faad931c4f266",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 16307,
+        "output_tokens": 4031,
+        "cache_read_tokens": 0,
+        "llm_calls": 5,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 60369
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": true,
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "observations": [
+        {
+          "sequence": 1,
+          "tool": "read_issue",
+          "arguments": {
+            "issue_id": "ISS-101"
+          },
+          "facts": {
+            "id": "ISS-101",
+            "title": "Crash on startup when the config file is missing",
+            "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+            "labels": [
+              "bug",
+              "startup",
+              "python"
+            ],
+            "language": "python",
+            "signals": {
+              "reproduction_rate": 1.0,
+              "user_reports": 12.0
+            }
+          },
+          "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+        }
+      ],
+      "metadata": {
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "5",
+        "tool_calls_count": "1",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "60369"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: {\n\"issue_id\": \"ISS-101\",\n\"severity\": \"high\",\n\"category\": \"bug\",\n\"summary\": \"The Python application crashes on startup when its configuration file is missing.\",\n\"next_action\": \"Handle the missing file by creating a default configuration and add a regression test that verifies startup succeeds without an existing config.\",\n\"confidence\": 0.98,\n\"evidence\": [\n\"ISS-101 records an unhandled FileNotFoundError that aborts startup instead of creating a default configuration.\",\n\"The tracker records a 100% reproduction rate and 12 user reports.\",\n\"The issue is labeled bug, startup, and python.\"\n]\n}",
+      "decision": null,
+      "session_id": "9f638679a2f5436fb17d52fa7bcf747f",
+      "run_id": "2a9406bb459c4a57972eb2aec36bd1e9",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 14137,
+        "output_tokens": 5714,
+        "cache_read_tokens": 0,
+        "llm_calls": 4,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 63747
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "observations": [
+        {
+          "sequence": 1,
+          "tool": "read_issue",
+          "arguments": {
+            "issue_id": "ISS-101"
+          },
+          "facts": {
+            "id": "ISS-101",
+            "title": "Crash on startup when the config file is missing",
+            "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+            "labels": [
+              "bug",
+              "startup",
+              "python"
+            ],
+            "language": "python",
+            "signals": {
+              "reproduction_rate": 1.0,
+              "user_reports": 12.0
+            }
+          },
+          "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+        }
+      ],
+      "metadata": {
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "4",
+        "tool_calls_count": "1",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "63747"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "",
+      "decision": null,
+      "session_id": null,
+      "run_id": null,
+      "run_state": null,
+      "stats": {},
+      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_0e2ac08d.",
+      "error_kind": "provider_error",
+      "error_class": "ProviderError",
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "observations": [],
+      "metadata": {}
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "",
+      "decision": null,
+      "session_id": null,
+      "run_id": null,
+      "run_state": null,
+      "stats": {},
+      "error": "Turn execution timed out after 0.00 seconds.",
+      "error_kind": "turn_timeout",
+      "error_class": "TurnTimeoutError",
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "observations": [],
+      "metadata": {}
+    }
+  ],
+  "rough_edges": [
+    "A ProviderError for a missing credential is raised while the runtime is being built, before the turn is dispatched, so the exception type alone does not tell a caller whether the provider rejected the request or was never configured.",
+    "The turn timeout message rounds the budget to two decimals, so a sub-second budget is reported as 'timed out after 0.00 seconds', which hides the value that was actually used.",
+    "A config mistake raises UnknownProfileError, which is a ConfigError and not one of ProviderError, TurnTimeoutError or AgentOutputValidationError, so a caller that only catches the three public error classes still crashes on a wrong agent id.",
+    "The SDK resolves its configuration from a file, not from constructor arguments, so an agent run needs a config path that contains the agent id in its catalog.",
+    "The `tool` decorator resolves argument annotations in the decorated function's module namespace, so a type that is not importable from that module raises a TypeError at decoration time [VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/tools/decorator.py]."
+  ]
+}

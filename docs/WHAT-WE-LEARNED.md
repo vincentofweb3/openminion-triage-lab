@@ -1,0 +1,179 @@
+# What we learned
+
+The submission checklist asks for a note with actionable product feedback
+`[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
+This is that note. Every finding below was observed by running the SDK, and every one has a
+reproduction that another builder can run without our project.
+
+Environment of every finding: `openminion` 0.1.24 from PyPI, Python 3.12.3, Linux
+`[VERIFIED: local environment]`.
+
+The full evidence, with every status and every run, is in `docs/BUILDING-BLOCKS.md` and in
+`reports/diagnostics-live.json`.
+
+## 1. One wrong field in the task sidecar silently turns a good turn into a clarification
+
+**Severity: high for model compatibility, medium for the builder.**
+
+The brain asks the model for a `task_update` sidecar on the entry response and validates it
+before the tool call is replayed. A condition in that sidecar may carry a `question_quote`,
+and the SDK accepts it only when it is exactly the pending clarification question
+`[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+
+Two models that follow the contract well enough to call `read_issue` with the right
+arguments still put a `question_quote` on a condition. The SDK then rejects the whole
+sidecar, and the turn ends with the answer `I could not safely update the task conditions.
+Please restate the current task and its required conditions.` The structured output then
+fails to validate, even though the model had already done the work.
+
+Steps to reproduce:
+
+```python
+from openminion.modules.brain.loop.context.task_context import updated_task_context
+
+updated_task_context(
+    None,
+    {
+        "operation": "start",
+        "expected_revision": 0,
+        "user_quote": "Triage issue ISS-101",
+        "objective": "Triage ISS-101",
+        "set_conditions": [
+            {"key": "issue_id", "quote": "ISS-101", "question_quote": "Which issue?"}
+        ],
+    },
+    user_input="Triage issue ISS-101",
+)
+```
+
+Expected: a condition without a pending clarification is accepted, or the mismatch is
+reported as a contract violation.
+
+Actual: `ValueError: Answer context must match the pending clarification question`
+`[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/brain/loop/context/task_delta.py]`.
+
+**Product feedback.** Either drop a `question_quote` that is not the pending question instead
+of rejecting the whole sidecar, or report the rejected sidecar as a model contract
+violation with the offending field named. Today the same model error is reported to the user
+as a request for clarification, which is the one answer that is guaranteed to be wrong: the
+user did ask clearly, and the agent did read the issue.
+
+## 2. `output_type` is validated after the turn and never shown to the model
+
+**Severity: medium.**
+
+`Agent(output_type=TriageDecision)` validates the final text after the turn. The schema is
+not sent to the provider; the model is asked for the SDK's own finalization shape
+(`final_answer`, `next_action`, `satisfied`) instead
+`[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/api/agent.py]`.
+
+A model that answers correctly in prose fails the turn:
+
+```text
+Reply did not validate against TriageDecision: 1 validation error for TriageDecision
+Invalid JSON: expected ident at line 1 column 3 [type=json_invalid,
+input_value='triage: I could not safe...ts required conditions.', input_type=str]
+```
+
+**Product feedback.** When `output_type` is a pydantic model, either pass its JSON schema to
+the provider as a response format, or add it to the system prompt. The caller should not
+have to restate the schema in the instructions and get a validation error that does not
+mention the schema at all.
+
+## 3. No provider adapter can talk to a Responses API gateway
+
+**Severity: medium.**
+
+Every adapter posts to a chat completions endpoint: the OpenAI adapter to
+`{base_url}/chat/completions`, the OpenRouter adapter to `{base_url}/chat/completions`, the
+Cortensor adapter to `{base_url}/chat/completions` or `{base_url}/completions`, the Anthropic
+adapter to `{base_url}/messages` `[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/openai/adapter.py]`.
+
+The gateway we tested serves the Responses API only and answers a chat completions request
+with `400` and `模型 gpt-6.2-sol 不支持 /v1/chat/completions 接口，请改用 /v1/responses`,
+request id `20261129202333609067603p2cgpuIKycSYK` `[VERIFIED: local environment]`.
+
+**Product feedback.** A `responses` API mode on the OpenAI adapter, or a configurable
+request path, would remove the need for the 250 line protocol bridge in this project. The
+bridge itself is in `src/openminion_triage/bridge.py` and is a fair amount of code to
+maintain for a feature every Responses API user needs.
+
+## 4. The SDK sends no client marker, and one gateway refuses the request
+
+**Severity: low, but it blocks a whole class of providers.**
+
+The gateway answers a request without a client marker with
+`401 {"type":"unauthorized_client_error","message":"unauthorized client detected, contact
+support for assistance at https://discord.gg/HgekCyHJqB"}`. The same request with an
+`originator` header is served `[VERIFIED: local environment]`. The SDK sends
+`User-Agent: OpenMinion/1.0` and no other marker `[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/transport/http.py]`.
+
+**Product feedback.** Let the provider config carry extra headers, for example
+`providers.openai.headers`, and send them with every request. The same request would then
+work against gateways that identify their clients.
+
+## 5. A named `tool_choice` is a shape that some gateways reject
+
+**Severity: low.**
+
+The SDK pins a single tool with `tool_choice={"type": "function", "function": {"name":
+"submit_output"}}` when it asks the model for a structured output. The gateway answers `500`
+with `json: cannot unmarshal object into Go struct field OpenAIResponsesResponse.tool_choice
+of type string`, request id `20261129221412804548964hcz7gsBRFW0Be`
+`[VERIFIED: local environment]`.
+
+**Product feedback.** The error should name the field it objected to in a form the caller
+can act on, and the SDK could accept `tool_choice` in the Responses shape as well, so the
+same payload works on both wire formats.
+
+## 6. A missing credential and a rejected request are the same exception
+
+**Severity: low.**
+
+A provider without a credential raises `ProviderError` while the runtime is being built,
+before any request is sent: `OpenAI provider selected but API key is missing. Set
+providers.openai.api_key or export OPENMINION_TRIAGE_ABSENT.`
+`[VERIFIED: local file
+/home/vincent/dorahacks-2026/03-cortensor-openminion/.venv/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+
+**Product feedback.** A configuration error and a provider error are different failures and
+should not share an exception class, or the message should carry a machine readable reason.
+This project maps them by reading the message, which is fragile.
+
+## What worked
+
+Worth saying, because the point of a builder round is to find out what to keep.
+
+- `Agent`, `instructions`, `tools`, `forced_tools`, `session_id`, `output_type`, `run_state`
+  and `stats` behave exactly as documented. The live report records 16 of 18 probes
+  exercised, 0 failed `[VERIFIED: local file reports/diagnostics-live.json]`.
+- Custom read-only tools are classified correctly by the policy layer: risk class `read`, no
+  side effects, no confirmation, and the tool call runs without an approval prompt
+  `[VERIFIED: local file reports/diagnostics-live.json]`.
+- `subagent(parent, ...)` gave the child its own session id and its own tool allowlist in one
+  live run `[VERIFIED: local file reports/diagnostics-live.json]`.
+- The session id is echoed back unchanged when it is pinned, and every run returns a run id,
+  a run state and stats that add up.
+- The error classes are usable: `ProviderError`, `TurnTimeoutError` and
+  `AgentOutputValidationError` all arrive with enough detail to act on, and the one config
+  error is a `ConfigError`, which the SDK exports publicly.
+- `openminion doctor --check-turn` succeeds against a live provider: the smoke test finished
+  in 17619 ms with request id `4134eff1d8e24a3f81b665d3a66c0483`, and the doctor summary is
+  `ok: true` with 0 failures `[VERIFIED: local environment, output of
+  openminion-triage doctor --config .openminion/agents-agentrouter.json --check-turn]`.
+- The whole corpus ran live: five issues, five completed runs, five validated decisions, one
+  command each `[VERIFIED: local file reports/runs/]`.
+
+## What we would like to see next
+
+- A Responses API mode on the OpenAI adapter, so the same agent can run against a gateway
+  that has moved on.
+- A structured output path that tells the provider about the schema, so `output_type` stops
+  being a post-hoc text check.
+- A clearer error when a model violates the task sidecar contract, instead of a clarification
+  request to a user who did nothing wrong.
