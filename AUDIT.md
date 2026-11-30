@@ -173,10 +173,16 @@ Each one has a reproduction in `docs/BUILDING-BLOCKS.md`.
 
 1. Record the demo with the script in `docs/DEMO.md`; the event asks for a 1 to 5 minute
    video `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
-2. Publish the repository and open the submission pull request; the event asks for a public
+2. Submit the build. The paste ready text is in `docs/SUBMISSION.md`. The public repository is
+   https://github.com/vincentofweb3/openminion-triage-lab and the event asks for a public
    source repository, a README, one working example, the building blocks note and the
    what we learned note `[VERIFIED:
    https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
-3. Run the same probe list against a provider that speaks chat completions natively, without
+3. Open the submission pull request against the dedicated Hackathon #5 repository, whose URL is
+   announced by the team `[UNKNOWN: the repository URL was not published on the event pages]`.
+4. Optionally file the findings of `docs/WHAT-WE-LEARNED.md` as upstream OpenMinion issues, then
+   wait for the team to acknowledge the report before opening the fix pull request, which is the
+   order the event asks for `[VERIFIED:
+   https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
+5. Run the same probe list against a provider that speaks chat completions natively, without
    the bridge, and compare the live statuses.
-4. Optionally file the findings of `docs/WHAT-WE-LEARNED.md` as upstream OpenMinion issues.

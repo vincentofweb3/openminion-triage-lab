@@ -12,6 +12,22 @@ five completed runs, five validated decisions. The SDK called `read_issue` throu
 tool registry every time, and the run receipt ties every claim of a decision back to that
 tool call `[VERIFIED: local file reports/runs/]`.
 
+## Results at a glance
+
+| | |
+|---|---|
+| Live runs | 5 of 5 issues completed, 5 validated decisions, `gpt-6.2-sol` |
+| Live probe list | 18 probes, 16 exercised, 0 failed, 2 skipped, 6 agent runs |
+| Offline probe list | 18 probes, 15 exercised, 1 failed, 2 skipped, 6 agent runs |
+| Rough edges found | 12, each with a reproduction |
+| Tests | 64, all offline, ruff and mypy strict clean |
+| Cost to reproduce the offline path | no key, no network |
+
+The two skipped live probes are skipped for a recorded reason, not for convenience:
+`agent_output_validation_error` was skipped because the live reply validated, and
+`delegated_memory` because SDK v1 refuses to bind a developer subagent memory grant
+`[VERIFIED: local file reports/diagnostics-live.json]`.
+
 ## What it uses from the SDK
 
 | Building block | Where | Probe |
@@ -143,6 +159,7 @@ reason recorded. The twelve rough edges, each with a reproduction, are in
 | A 1 to 5 minute demo script | `docs/DEMO.md` |
 | Building blocks tested, what worked and what did not | `docs/BUILDING-BLOCKS.md` |
 | What we learned, with actionable product feedback | `docs/WHAT-WE-LEARNED.md` |
+| Ready to paste submission text | `docs/SUBMISSION.md` |
 | Evidence | `reports/diagnostics-live.json`, `reports/runs/` |
 
 The event asks for exactly these items `[VERIFIED:
