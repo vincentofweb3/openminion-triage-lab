@@ -5,6 +5,21 @@ number in the narration comes from a run that really happened in this environmen
 `[VERIFIED: local file reports/runs/ISS-101-20261129T163407Z.json]` and
 `[VERIFIED: local file reports/diagnostics-live.json]`.
 
+## The one command version
+
+The whole sequence below is one command, so the recording is a single take:
+
+```bash
+uv run openminion-triage demo --issue ISS-101 --live \
+  --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 1800
+```
+
+It prints five numbered steps: the corpus, the model backed run, the receipt, the diagnostics
+report and what we learned. It was rehearsed live in 59 seconds
+`[VERIFIED: local file .openminion/logs/demo-rehearsal.log]`.
+
+With no live config it falls back to the offline echo provider and says so on screen.
+
 ## Before the recording
 
 The bridge and the config live outside git. Start them once, before the camera rolls:
@@ -149,3 +164,13 @@ covers the four required elements:
 | its result | the decision and the evidence links on screen |
 | the building blocks tested | 2:20 to 2:50, the live probe table |
 | what worked and what did not | 2:50 to 3:00, `docs/WHAT-WE-LEARNED.md` |
+
+## Recording checklist
+
+- Start the bridge before the camera rolls, then run the one command version.
+- Keep the terminal at a readable size, the run takes about 52 seconds and the whole sequence
+  about a minute.
+- If the provider is down, the fallback on this page still shows the offline report and the
+  offline run, and the narration says the live path failed. Do not fake a live run.
+- Do not show the key or a terminal prompt that prints the environment. The config names the
+  key environment variable and the SDK reads the value itself.

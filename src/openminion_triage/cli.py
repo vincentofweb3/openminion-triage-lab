@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .agent import run_triage, write_offline_config
 from .bridge import BridgeConfig, serve_bridge
+from .demo import DemoOptions, run_demo
 from .diagnostics import DiagnosticsReport
 from .probes import run_probes
 from .receipt import (
@@ -96,6 +97,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Keep question_quote fields that the OpenMinion task contract rejects.",
     )
+
+    demo = subparsers.add_parser(
+        "demo",
+        help="Run the whole demo sequence: corpus, one run, the receipt, the report.",
+    )
+    demo.add_argument("--issue", default="ISS-101")
+    demo.add_argument("--fixtures", default=str(DEFAULT_FIXTURES))
+    demo.add_argument("--config", default=None, help="OpenMinion config file for a live run.")
+    demo.add_argument("--live", action="store_true", help="Use a real provider.")
+    demo.add_argument("--model", default=None)
+    demo.add_argument("--timeout", type=float, default=None)
+    demo.add_argument("--reports", default=str(DEFAULT_REPORTS))
     return parser
 
 
@@ -262,6 +275,19 @@ def _cmd_bridge(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_demo(args: argparse.Namespace) -> int:
+    options = DemoOptions(
+        fixtures=Path(args.fixtures),
+        reports=Path(args.reports),
+        config=Path(args.config) if args.config else None,
+        issue=args.issue,
+        model=args.model,
+        timeout_seconds=args.timeout,
+        live=bool(args.live),
+    )
+    return run_demo(options)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     raw_argv = list(sys.argv[1:] if argv is None else argv)
@@ -285,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_doctor(args)
     if args.command == "bridge":
         return _cmd_bridge(args)
+    if args.command == "demo":
+        return _cmd_demo(args)
     parser.error(f"unknown command {args.command}")
     return 2
 
