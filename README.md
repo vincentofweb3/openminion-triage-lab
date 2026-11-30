@@ -123,6 +123,16 @@ issue ISS-101
 
 A claim that cannot be traced to a tool is printed as `unlinked`, never silently dropped.
 
+The whole demo is one command as well, and it is what the recording runs:
+
+```bash
+uv run openminion-triage demo --issue ISS-101 --live \
+  --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 1800
+```
+
+It prints the corpus, the model backed run, the receipt, the diagnostics report and what we
+learned, in five numbered steps. The script is in `docs/DEMO.md`.
+
 ## The two modes
 
 - **Offline** (default): the lab writes an `agents.json` whose agent profile uses the SDK's
