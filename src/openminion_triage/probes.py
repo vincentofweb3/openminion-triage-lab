@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -27,6 +28,18 @@ from .tools import build_tools, tool_declarations, tool_idempotency, tool_scopes
 PROBE_TIMEOUT_SECONDS = 0.001
 PROBE_TURN_TIMEOUT_SECONDS = 300.0
 SUBAGENT_TIMEOUT_SECONDS = 30
+
+
+def _sdk_source_path(relative: str) -> str:
+    spec = importlib.util.find_spec("openminion")
+    if spec is None or spec.origin is None:
+        return f"openminion/{relative}"
+    package_root = Path(spec.origin).parent
+    target = package_root / relative
+    try:
+        return target.relative_to(package_root.parent).as_posix()
+    except ValueError:
+        return target.as_posix()
 
 
 def _first_issue_id(store: IssueStore) -> str:
@@ -519,7 +532,6 @@ def run_probes(
         "The `tool` decorator resolves argument annotations in the decorated function's "
         "module namespace, so a type that is not importable from that module raises a "
         "TypeError at decoration time "
-        "[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/"
-        "tools/decorator.py]."
+        f"[VERIFIED: local file {_sdk_source_path('tools/decorator.py')}]."
     )
     return report
