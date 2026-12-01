@@ -7,10 +7,10 @@
 - `Agent` accepts `instructions`, `output_type`, `agent_id`, `model`, `tools`, `forced_tools`,
   `handoffs`, `name`, `session_id`, `config_path` and `runtime`, and `Agent.run` accepts
   `session_id`, `thread_id`, `timeout_seconds`, `approval_callback` and `cancel_event`
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/api/agent.py]`.
+  `[VERIFIED: local file openminion/api/agent.py]`.
 - `AgentRunResult` exposes `output`, `text`, `raw`, `run_id`, `run_state`, `session_id`, `id`,
   `metadata`, `stats` and `thread_id`
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/api/agent.py]`.
+  `[VERIFIED: local file openminion/api/agent.py]`.
 - `AgentOutputValidationError` is raised by `Agent._coerce_output` when the reply does not
   validate against `output_type`, and it carries the raw text and the pydantic error
   `[VERIFIED: local file
@@ -22,10 +22,10 @@
 - The `tool` decorator accepts `name`, `description`, `min_scope`, `dangerous`, `idempotent`,
   `tags` and `capabilities`, and attaches `tool_decl`, `tool_family_spec` and `tool_args_model`
   to the decorated function
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/tools/decorator.py]`.
+  `[VERIFIED: local file openminion/tools/decorator.py]`.
 - `min_scope="READ_ONLY"` classifies a tool as a read with no side effects, and the default
   action policy then runs it without confirmation
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/tools/decorator.py]`.
+  `[VERIFIED: local file openminion/tools/decorator.py]`.
 - `derive_tool_risk_spec(tool_name=..., tool=...)` classifies a tool from `min_scope`,
   `dangerous` and `idempotent`, and a `READ_ONLY` tool becomes risk class `read`, side effects
   `none`, reversibility `reversible`, `default_confirm` false
@@ -49,7 +49,7 @@
   openminion/base/config/base.py]`.
 - The supported providers are `anthropic`, `echo`, `openrouter`, `groq`, `cerebras`, `ollama`,
   `openai`, `claude` and `cortensor`; an empty agent catalog falls back to `echo`
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/modules/llm/providers/factory.py]`.
+  `[VERIFIED: local file openminion/modules/llm/providers/factory.py]`.
 - The `echo` provider always uses the model id `echo` and returns the last user message as
   plain text with an empty tool call list
   `[VERIFIED: local file
@@ -60,7 +60,7 @@
   `[VERIFIED: local environment, output of openminion setup --list-providers]`.
 - `openminion setup` provider presets do not include `echo`, so the offline config is written by
   this project instead of by `setup`
-  `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/modules/tool/cli/setup.py]` — the
+  `[VERIFIED: local file openminion/modules/tool/cli/setup.py]` — the
   preset list is printed by `openminion setup --provider <unsupported>`.
 - The event requirements and the stated prize pool of `$1,150`
   `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
@@ -110,6 +110,18 @@
   finished in 17619 ms and the doctor summary is `ok: true` with 0 failures
   `[VERIFIED: local environment, output of openminion-triage doctor --config
   .openminion/agents-agentrouter.json --check-turn]`.
+
+- The upstream issue tracker holds a report that the provider config cannot carry a custom
+  request header, filed by this project on 2026-11-30
+  `[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
+- The same tracker already holds the task sidecar report
+  `[VERIFIED: https://github.com/openminion/openminion/issues/719]` and
+  `[VERIFIED: https://github.com/openminion/openminion/issues/870]`, and the report that
+  `output_type` does not advertise the schema to the provider
+  `[VERIFIED: https://github.com/openminion/openminion/issues/853]`.
+- No upstream adapter reads a header list from the provider config, on the release 0.1.24 and
+  on the `dev` branch `[VERIFIED: local file
+  openminion/modules/llm/providers/openai/adapter.py]`.
 
 ## Assumptions
 

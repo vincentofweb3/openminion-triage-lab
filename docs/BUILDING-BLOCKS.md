@@ -241,6 +241,11 @@ Why it matters: the failure happens at import time, not at call time, and the ty
 importable in the module that declares the tool. A tool declared inside a function has to
 close over its state rather than name a type from the caller.
 
+This one is not a defect. The SDK fixed the underlying problem in
+`[VERIFIED: https://github.com/openminion/openminion/issues/376]` and the message now says
+exactly what went wrong, so it is listed here as a constraint a builder has to know, not as a
+bug this project found.
+
 ### 8. One wrong field in the task sidecar turns the whole turn into a clarification
 
 The SDK's brain asks the model for a `task_update` sidecar on the entry response and
@@ -282,6 +287,13 @@ Why it matters: a model that is otherwise perfectly compliant loses the whole tu
 optional field, and the failure is reported as a clarification rather than as a contract
 violation. The bridge in this project drops that field on the way back to the SDK, and the
 drop is counted in the bridge log.
+
+This project found the failure on its own, and the upstream tracker already holds two reports
+of the same class of failure, one from a first turn with an incomplete sidecar
+`[VERIFIED: https://github.com/openminion/openminion/issues/719]` and one from a tool list
+that mixes a search tool with an approval gated tool
+`[VERIFIED: https://github.com/openminion/openminion/issues/870]`. The finding is reported
+here as a reproduction, not as a new bug.
 
 ### 9. No provider adapter in the SDK speaks the Responses API
 
@@ -345,6 +357,41 @@ content was correct `[VERIFIED: local file reports/runs/ISS-101-20261129T130130Z
 Why it matters: with `output_type` the caller has to state the schema twice, once in the
 instructions and once in the type, and the provider error does not mention the schema at
 all. The instructions of this project now ask for the exact JSON object.
+
+The upstream tracker already holds this report
+`[VERIFIED: https://github.com/openminion/openminion/issues/853]`. This project hit it
+independently and recorded its own reproduction, which is what the note below is.
+
+### 13. The provider config cannot carry a custom request header
+
+Every adapter builds its request headers itself. The OpenAI adapter sends `Authorization`,
+`Content-Type` and `Accept`, and no adapter reads a header list from the provider config
+`[VERIFIED: local file
+openminion/modules/llm/providers/openai/adapter.py]`.
+
+Reproduction, offline and without a credential: a local server answers `401` unless the
+request carries a marker header, and a `headers` block in the provider config changes
+nothing, because the config parser drops a key that no provider field declares.
+
+```text
+--- without a headers block
+    ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: unauthorized client detected).
+    marker header received: False
+--- with a headers block
+    ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: unauthorized client detected).
+    marker header received: False
+```
+
+Observed: the two requests carry the same header names, and the provider refuses both.
+
+Why it matters: a gateway that only serves known clients cannot be used with the SDK at all.
+The project that found this runs against such a gateway, and it needs the local protocol bridge
+in front of the SDK purely to add one header, because there is no configuration path for it.
+The same is true for any vendor header that is not one of the four the adapter hardcodes.
+
+This is the one original bug this project found. It is reported upstream with a self contained
+reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, and a fix
+attempt with tests is in `docs/UPSTREAM-PR.md`.
 
 ## The earlier local-model attempts
 

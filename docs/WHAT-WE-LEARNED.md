@@ -5,6 +5,15 @@ The submission checklist asks for a note with actionable product feedback
 This is that note. Every finding below was observed by running the SDK, and every one has a
 reproduction that another builder can run without our project.
 
+The upstream issue tracker was checked before writing this note, and the check changed two of
+the six findings: finding 1 is already reported upstream
+`[VERIFIED: https://github.com/openminion/openminion/issues/719]` and
+`[VERIFIED: https://github.com/openminion/openminion/issues/870]`, and finding 2 is already
+reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]`. They are
+kept here with our own reproduction, and they are not claimed as new. Finding 6 is the one
+original bug this project found, and it is reported upstream with a self contained
+reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
+
 Environment of every finding: `openminion` 0.1.24 from PyPI, Python 3.12.3, Linux
 `[VERIFIED: local environment]`.
 
@@ -60,6 +69,14 @@ violation with the offending field named. Today the same model error is reported
 as a request for clarification, which is the one answer that is guaranteed to be wrong: the
 user did ask clearly, and the agent did read the issue.
 
+This is not a new report. The upstream tracker holds two reports of the same failure, one
+from a first turn with an incomplete sidecar
+`[VERIFIED: https://github.com/openminion/openminion/issues/719]` and one from a tool list
+that mixes a search tool with an approval gated tool
+`[VERIFIED: https://github.com/openminion/openminion/issues/870]`. Our reproduction is a
+third angle on the same class, and it is here because the reproduction is what another builder
+can run.
+
 ## 2. `output_type` is validated after the turn and never shown to the model
 
 **Severity: medium.**
@@ -82,6 +99,11 @@ input_value='triage: I could not safe...ts required conditions.', input_type=str
 the provider as a response format, or add it to the system prompt. The caller should not
 have to restate the schema in the instructions and get a validation error that does not
 mention the schema at all.
+
+This is already reported upstream `[VERIFIED:
+https://github.com/openminion/openminion/issues/853]`. Our note adds the reproduction that a
+correct prose answer turns into `AgentOutputValidationError`, and the workaround this project
+uses: the instructions ask for the exact JSON object.
 
 ## 3. No provider adapter can talk to a Responses API gateway
 
@@ -144,6 +166,39 @@ openminion/modules/llm/providers/factory.py]`.
 **Product feedback.** A configuration error and a provider error are different failures and
 should not share an exception class, or the message should carry a machine readable reason.
 This project maps them by reading the message, which is fragile.
+
+## 7. The provider config cannot carry a custom request header
+
+**Severity: medium. This is the original bug this project found.**
+
+Every adapter builds its request headers itself. The OpenAI adapter sends `Authorization`,
+`Content-Type` and `Accept`, and no adapter reads a header list from the provider config
+`[VERIFIED: local file
+openminion/modules/llm/providers/openai/adapter.py]`.
+
+A provider that requires a header of its own therefore refuses every turn. The reproduction
+needs no credential and no network: a local server answers `401` unless the request carries a
+marker header.
+
+```text
+--- without a headers block
+    ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: unauthorized client detected).
+    marker header received: False
+--- with a headers block
+    ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: unauthorized client detected).
+    marker header received: False
+```
+
+Observed: the two requests carry the same header names, and the provider refuses both.
+
+**Product feedback.** Let the provider config carry a `headers` mapping and let the adapters
+send it. The provider config is a typed dataclass per provider, so this is a config field per
+provider plus one parser row, and the adapter merges the configured headers under its own.
+The fix attempt for this is in `docs/UPSTREAM-PR.md`, and the report is upstream
+`[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
+
+This project hit the same wall as finding 4 and 5, which are gateway behaviours rather than
+SDK defects, but this one is inside the SDK: there is no configuration path for a header.
 
 ## What worked
 

@@ -19,7 +19,7 @@ tool call `[VERIFIED: local file reports/runs/]`.
 | Live runs | 5 of 5 issues completed, 5 validated decisions, `gpt-6.2-sol` |
 | Live probe list | 18 probes, 16 exercised, 0 failed, 2 skipped, 6 agent runs |
 | Offline probe list | 18 probes, 15 exercised, 1 failed, 2 skipped, 6 agent runs |
-| Rough edges found | 12, each with a reproduction |
+| Rough edges found | 13, each with a reproduction, cross-checked against the upstream tracker |
 | Tests | 64, all offline, ruff and mypy strict clean |
 | Cost to reproduce the offline path | no key, no network |
 
@@ -156,8 +156,11 @@ recorded in this environment:
   `[VERIFIED: local file reports/diagnostics-live.json]`
 
 A probe that failed stays failed and a probe that could not be exercised stays skipped with the
-reason recorded. The twelve rough edges, each with a reproduction, are in
-`docs/BUILDING-BLOCKS.md`.
+reason recorded. The thirteen rough edges, each with a reproduction, are in
+`docs/BUILDING-BLOCKS.md`. One of them is an original bug this project found and reported
+upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, with a fix attempt
+in `docs/UPSTREAM-PR.md`. The other twelve were checked against the upstream tracker, and
+three of them were already reported there.
 
 ## The submission package
 
@@ -170,6 +173,7 @@ reason recorded. The twelve rough edges, each with a reproduction, are in
 | Building blocks tested, what worked and what did not | `docs/BUILDING-BLOCKS.md` |
 | What we learned, with actionable product feedback | `docs/WHAT-WE-LEARNED.md` |
 | Ready to paste submission text | `docs/SUBMISSION.md` |
+| The original bug we found, and the fix attempt | `docs/UPSTREAM-PR.md` |
 | Evidence | `reports/diagnostics-live.json`, `reports/runs/` |
 
 The event asks for exactly these items `[VERIFIED:

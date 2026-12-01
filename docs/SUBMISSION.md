@@ -146,6 +146,19 @@ reads the value itself.
 
 ## Optional bonus
 
-`TODO: link the upstream issue and the fix pull request, once the team has acknowledged the
-report and confirmed that a fix is in scope. The reproduction is in
-docs/BUILDING-BLOCKS.md and the finding is number 1 in docs/WHAT-WE-LEARNED.md.`
+The original bug this project found is reported upstream: the provider config cannot carry a
+custom request header, so a provider that needs one refuses every turn
+`[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The reproduction is offline
+and needs no credential, and the fix attempt with tests is in `docs/UPSTREAM-PR.md`.
+
+`TODO: link the fix pull request, once the team has acknowledged the report and confirmed
+that a fix is in scope. The event asks for the report, then the acknowledgement, then the
+pull request [VERIFIED:
+https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5].`
+
+## Portal and Gemma4
+
+Portal and Gemma4 were not available to this project, so no finding is claimed about them
+`[VERIFIED: local environment]`. The provider that was used is reported instead: model
+behaviour, the tool call, the latency and the failure modes are all in
+`reports/diagnostics-live.json` and in `docs/BUILDING-BLOCKS.md`.

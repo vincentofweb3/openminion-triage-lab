@@ -128,36 +128,28 @@ the gateway requires.
 
 ## Rough edges found
 
-1. `output_type` validation cannot be satisfied by the echo provider, so the structured path is
-   only testable with a provider that honours the schema.
-2. A `ProviderError` for a missing credential is raised while the runtime is being built, before
-   the turn is dispatched, so the exception type alone does not tell a caller whether the
-   provider rejected the request or was never configured.
-3. The turn timeout message formats the budget with two decimals, so a sub-second budget is
-   reported as `timed out after 0.00 seconds`.
-4. Tool calls cannot be exercised with the echo provider because it never emits tool calls.
-5. Configuration comes from a file, not from constructor arguments, and the agent id must be in
-   the file's agent catalog or the run fails with `UnknownProfileError`.
-6. A config mistake raises `UnknownProfileError`, a `ConfigError`, which is not one of the three
-   public error classes, so a caller that catches only those three still crashes.
-7. The `tool` decorator resolves argument annotations in the decorated function's module
-   namespace, so a type that is not importable from that module raises a `TypeError` at
-   decoration time
-   `[VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/tools/decorator.py]`.
-8. One wrong field in the task sidecar turns the whole turn into a clarification, because the
-   SDK accepts a `question_quote` only when it is the exact pending clarification question
-   `[VERIFIED: local file
-   openminion/modules/brain/loop/context/task_delta.py]`.
-9. No provider adapter in the SDK speaks the Responses API, so a Responses only gateway cannot
-   be used directly and the request path cannot be configured.
-10. The gateway used for the live run refuses a request that does not name a known client with
-    `401 unauthorized_client_error`, and the SDK sends no such marker.
-11. The same gateway rejects an object `tool_choice` with `500 ... tool_choice of type string`,
-    which is the shape the SDK uses to pin a single tool.
-12. The `output_type` schema is never advertised to the provider, so the caller has to state the
-    schema in the instructions as well, and the validation error does not mention the schema.
+Thirteen, each with a reproduction in `docs/BUILDING-BLOCKS.md`. Three of them were checked
+against the upstream issue tracker, and that check changed what this project claims:
 
-Each one has a reproduction in `docs/BUILDING-BLOCKS.md`.
+| # | Rough edge | Status upstream |
+|---|------------|-----------------|
+| 1 | `output_type` validation cannot be satisfied by the echo provider, so the structured path is only testable with a provider that honours the schema | not reported, an echo provider limit |
+| 2 | A `ProviderError` for a missing credential is raised while the runtime is being built, before the turn is dispatched, so the exception type alone does not tell a caller whether the provider rejected the request or was never configured | not reported |
+| 3 | The turn timeout message formats the budget with two decimals, so a sub-second budget is reported as `timed out after 0.00 seconds` | not reported |
+| 4 | Tool calls cannot be exercised with the echo provider because it never emits tool calls | not reported, an echo provider limit |
+| 5 | Configuration comes from a file, not from constructor arguments, and the agent id must be in the file's agent catalog or the run fails with `UnknownProfileError` | design, not a defect |
+| 6 | A config mistake raises `UnknownProfileError`, a `ConfigError`, which is not one of the three public error classes, so a caller that catches only those three still crashes | design, the SDK exports `ConfigError` |
+| 7 | The `tool` decorator resolves argument annotations in the decorated function's module namespace and raises a clear `TypeError` when a name is not importable there | intended behaviour, fixed in the issue the SDK already closed `[VERIFIED: https://github.com/openminion/openminion/issues/376]` |
+| 8 | One wrong field in the task sidecar turns the whole turn into a clarification, because the SDK accepts a `question_quote` only when it is the exact pending clarification question | already reported upstream, twice: `[VERIFIED: https://github.com/openminion/openminion/issues/719]` and `[VERIFIED: https://github.com/openminion/openminion/issues/870]` |
+| 9 | No provider adapter in the SDK speaks the Responses API, so a Responses only gateway cannot be used directly and the request path cannot be configured | a feature gap, no upstream issue found |
+| 10 | The gateway used for the live run refuses a request that does not name a known client with `401 unauthorized_client_error`, and the SDK sends no such marker | the SDK has no way to send a custom request header, reported by this project as `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
+| 11 | The same gateway rejects an object `tool_choice` with `500 ... tool_choice of type string`, which is the shape the SDK uses to pin a single tool | a gateway shape difference, not an SDK defect |
+| 12 | The `output_type` schema is never advertised to the provider, so the caller has to state the schema in the instructions as well, and the validation error does not mention the schema | already reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]` |
+| 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
+
+Number 13 is the one original bug this project found. The reproduction is offline and needs no
+credential: a local server answers `401` unless the request carries a marker header, and the
+provider config has no key that can add it.
 
 ## What is NOT verified
 
