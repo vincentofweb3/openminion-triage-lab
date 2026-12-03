@@ -390,8 +390,11 @@ in front of the SDK purely to add one header, because there is no configuration 
 The same is true for any vendor header that is not one of the four the adapter hardcodes.
 
 This is the one original bug this project found. It is reported upstream with a self contained
-reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, and a fix
-attempt with tests is in `docs/UPSTREAM-PR.md`.
+reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, the upstream
+maintainer verified the bug and confirmed the scope `[VERIFIED:
+https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
+request is open against `dev` `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+The fix, the scope it committed to and the validation evidence are in `docs/UPSTREAM-PR.md`.
 
 ## The earlier local-model attempts
 

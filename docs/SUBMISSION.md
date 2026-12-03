@@ -4,7 +4,8 @@ Everything the event asks for, in the order the checklist asks for it, ready to 
 Hackathon #5 pull request and into the DoraHacks build submission
 `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
 
-Replace the two placeholders marked `TODO` before submitting.
+Replace the placeholder marked `TODO` before submitting. The fix pull request placeholder is
+filled: the upstream pull request is open.
 
 ## Public project
 
@@ -91,7 +92,8 @@ Full note with the action for each finding: `docs/WHAT-WE-LEARNED.md`.
    `/v1/responses` cannot be used without a transport in front of it
    `[VERIFIED: local file openminion/modules/llm/providers/openai/adapter.py]`.
 4. The SDK sends no client marker, and one gateway refuses the request with
-   `401 unauthorized_client_error`.
+   `401 unauthorized_client_error`. The provider config could not carry a custom request header
+   either, which is the upstream bug in issue 912.
 5. A named `tool_choice` is an object, and one gateway rejects that shape with
    `500 ... tool_choice of type string`, which is the shape the SDK uses to pin a single tool.
 6. A missing credential and a rejected request arrive as the same exception class, so the
@@ -148,13 +150,18 @@ reads the value itself.
 
 The original bug this project found is reported upstream: the provider config cannot carry a
 custom request header, so a provider that needs one refuses every turn
-`[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The reproduction is offline
-and needs no credential, and the fix attempt with tests is in `docs/UPSTREAM-PR.md`.
+`[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The upstream maintainer
+verified the bug and confirmed the scope in the issue thread
+`[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and
+the fix pull request is open against `dev`
+`[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
 
-`TODO: link the fix pull request, once the team has acknowledged the report and confirmed
-that a fix is in scope. The event asks for the report, then the acknowledgement, then the
-pull request [VERIFIED:
-https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5].`
+The reproduction is offline and needs no credential. The fix, the scope it committed to, and the
+validation evidence are in `docs/UPSTREAM-PR.md`.
+
+The event asks for the fix pull request in a dedicated Hackathon #5 repository, and that
+repository address is not published yet, so the pull request still has to be mirrored there
+`[UNKNOWN: the Hackathon #5 repository address]`.
 
 ## Portal and Gemma4
 

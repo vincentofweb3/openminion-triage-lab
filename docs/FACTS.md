@@ -122,6 +122,12 @@
 - No upstream adapter reads a header list from the provider config, on the release 0.1.24 and
   on the `dev` branch `[VERIFIED: local file
   openminion/modules/llm/providers/openai/adapter.py]`.
+- The upstream maintainer verified that bug at `a54d854c` and confirmed a bounded scope for the
+  fix in the issue thread `[VERIFIED:
+  https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`.
+- The fix pull request is open against `dev`, with the Base charter validator, the max file LOC
+  validator, ruff and the parsed-config-to-transport tests as evidence `[VERIFIED:
+  https://github.com/openminion/openminion/pull/975]`.
 
 ## Assumptions
 

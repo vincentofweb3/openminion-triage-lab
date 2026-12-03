@@ -158,9 +158,13 @@ recorded in this environment:
 A probe that failed stays failed and a probe that could not be exercised stays skipped with the
 reason recorded. The thirteen rough edges, each with a reproduction, are in
 `docs/BUILDING-BLOCKS.md`. One of them is an original bug this project found and reported
-upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, with a fix attempt
-in `docs/UPSTREAM-PR.md`. The other twelve were checked against the upstream tracker, and
-three of them were already reported there.
+upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, the upstream
+maintainer confirmed the scope `[VERIFIED:
+https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
+request is open against `dev` `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+The fix, the scope it committed to and the validation evidence are in `docs/UPSTREAM-PR.md`. The
+other twelve were checked against the upstream tracker, and three of them were already reported
+there.
 
 ## The submission package
 

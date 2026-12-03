@@ -145,7 +145,7 @@ against the upstream issue tracker, and that check changed what this project cla
 | 10 | The gateway used for the live run refuses a request that does not name a known client with `401 unauthorized_client_error`, and the SDK sends no such marker | the SDK has no way to send a custom request header, reported by this project as `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
 | 11 | The same gateway rejects an object `tool_choice` with `500 ... tool_choice of type string`, which is the shape the SDK uses to pin a single tool | a gateway shape difference, not an SDK defect |
 | 12 | The `output_type` schema is never advertised to the provider, so the caller has to state the schema in the instructions as well, and the validation error does not mention the schema | already reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]` |
-| 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
+| 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, the upstream maintainer confirmed the scope `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull request is open `[VERIFIED: https://github.com/openminion/openminion/pull/975]` |
 
 Number 13 is the one original bug this project found. The reproduction is offline and needs no
 credential: a local server answers `401` unless the request carries a marker header, and the

@@ -194,8 +194,13 @@ Observed: the two requests carry the same header names, and the provider refuses
 **Product feedback.** Let the provider config carry a `headers` mapping and let the adapters
 send it. The provider config is a typed dataclass per provider, so this is a config field per
 provider plus one parser row, and the adapter merges the configured headers under its own.
-The fix attempt for this is in `docs/UPSTREAM-PR.md`, and the report is upstream
-`[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
+The report is upstream `[VERIFIED:
+https://github.com/openminion/openminion/issues/912]`, the upstream maintainer verified the bug
+and confirmed the scope `[VERIFIED:
+https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
+request is open against `dev` `[VERIFIED:
+https://github.com/openminion/openminion/pull/975]`. The fix, the scope it committed to and the
+validation evidence are in `docs/UPSTREAM-PR.md`.
 
 This project hit the same wall as finding 4 and 5, which are gateway behaviours rather than
 SDK defects, but this one is inside the SDK: there is no configuration path for a header.
