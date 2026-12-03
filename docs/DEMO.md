@@ -138,6 +138,27 @@ Say: the most useful finding is not a crash, it is a contract. One optional fiel
 sidecar can silently turn a correct turn into a clarification, and the SDK reports that as a
 clarification rather than as a contract violation.
 
+## 3:00 - 3:30, the upstream report and the fix pull request
+
+Open the issue in the browser, on the report and on the maintainer's reply, then on the pull
+request.
+
+```text
+report      https://github.com/openminion/openminion/issues/912
+scope       https://github.com/openminion/openminion/issues/912#issuecomment-7371247602
+pull request https://github.com/openminion/openminion/pull/975
+```
+
+Say: this project found one original bug in the SDK. The provider config could not carry a custom
+request header, so a provider that needs one refuses every turn. The report carries an offline
+reproduction that needs no credential. The maintainer verified the bug and confirmed a bounded
+scope in the thread. The fix pull request is open against `dev`, it reuses the header field the
+SDK already owns, it validates the names and values at the configuration boundary, and the
+adapter's own headers stay authoritative.
+
+If the pull request is still open when the video is recorded, say that it is open and awaiting
+review. Do not claim it is merged.
+
 ## If the live provider is not reachable
 
 The offline path needs no key and no network, and it is the same SDK with the SDK's own echo
@@ -164,6 +185,7 @@ covers the four required elements:
 | its result | the decision and the evidence links on screen |
 | the building blocks tested | 2:20 to 2:50, the live probe table |
 | what worked and what did not | 2:50 to 3:00, `docs/WHAT-WE-LEARNED.md` |
+| the upstream report and the fix pull request | 3:00 to 3:30, issue 912 and pull request 975 |
 
 ## Recording checklist
 
@@ -174,3 +196,5 @@ covers the four required elements:
   offline run, and the narration says the live path failed. Do not fake a live run.
 - Do not show the key or a terminal prompt that prints the environment. The config names the
   key environment variable and the SDK reads the value itself.
+- Open the issue and the pull request in the browser before the recording, so the tab is already
+  loaded and the page does not stall on camera.
