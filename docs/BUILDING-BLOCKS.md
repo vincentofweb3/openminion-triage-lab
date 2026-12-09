@@ -398,6 +398,46 @@ revision are in `docs/UPSTREAM-PR.md`.
 The bug is still present in 0.1.25: the root provider config has no `headers` field `[VERIFIED:
 local file openminion/base/config/providers.py]`.
 
+### 14. On 0.1.25 a JSON answer stops the turn at the closure judge
+
+After the tool loop the SDK asks a closure judge to approve the turn through a `submit_output`
+tool call. When the answer is a JSON object, as it is for any `output_type`, the judge copies it
+into `ClosureJudgment.final_answer` as a JSON string. Before validation, the SDK decodes every
+string argument that starts with `{` or `[` into an object, for every provider except the
+Cortensor Portal `[VERIFIED: local file openminion/modules/llm/providers/bridge.py]`. The
+`final_answer` field must be a string, so the judgment fails validation. 0.1.24 has the same
+decoding and carries on; 0.1.25 adds a stop for a failed judgment, and the turn ends with
+`[act] closure judgment unavailable; turn marked unverified and stopped`
+`[VERIFIED: local file openminion/modules/brain/loop/adaptive/finalization.py]`.
+
+Reproduction, offline: record a live run with `openminion-triage bridge --debug-log`, then serve
+the recorded gateway replies to the bridge from a local server and run the same issue on each
+SDK version `[VERIFIED: local run, 2026-12-09, replay of the bridge log]`.
+
+```text
+0.1.25  ClosureJudgment: final_answer: Input should be a valid string
+        turn: [act] closure judgment unavailable; turn marked unverified and stopped
+        triage: output_validation
+0.1.24  state completed, 4 llm calls, 1 tool call, decision ISS-101 high
+```
+
+Observed on 2026-12-09, on 0.1.25 against `gpt-6.2-sol`: three live rehearsals of ISS-101 ended
+in `output_validation` with that message
+`[VERIFIED: local file reports/runs/ISS-101-20261209T080048Z.json]`
+`[VERIFIED: local file reports/runs/ISS-101-20261209T080325Z.json]`
+`[VERIFIED: local file reports/runs/ISS-101-20261209T082223Z.json]`.
+The bridge log shows a `200` for every call and a judge reply with `satisfied: true` and
+`next_action: close` `[VERIFIED: local file .openminion/logs/bridge-debug.jsonl, kept out of
+git]`.
+
+Why it matters: an agent with `output_type` loses the whole turn whenever the judge copies its
+JSON answer, on every provider but the Cortensor Portal, although the model answered correctly.
+
+Another builder reported this bug upstream before this project hit it `[VERIFIED:
+https://github.com/openminion/openminion/issues/1050]`, and a fix pull request is open `[VERIFIED:
+https://github.com/openminion/openminion/pull/1053]`. It is not claimed as new. This project pins `openminion==0.1.24`
+until a release carries the fix `[VERIFIED: local file pyproject.toml]`.
+
 ## The earlier local-model attempts
 
 Before the paid gateway was reachable, three live runs were attempted against a real local

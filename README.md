@@ -19,9 +19,9 @@ tool call `[VERIFIED: local file reports/runs/]`.
 | Live runs | 5 of 5 issues completed, 5 validated decisions, `gpt-6.2-sol` |
 | Live probe list | 18 probes, 16 exercised, 0 failed, 2 skipped, 6 agent runs |
 | Offline probe list | 18 probes, 15 exercised, 1 failed, 2 skipped, 6 agent runs |
-| Rough edges found | 13, each with a reproduction, cross-checked against the upstream tracker |
+| Rough edges found | 14, each with a reproduction, cross-checked against the upstream tracker |
 | Tests | 77, all offline, ruff and mypy strict clean |
-| SDK | `openminion` 0.1.25; the live evidence was recorded on 0.1.24 |
+| SDK | `openminion` 0.1.24, pinned: 0.1.25 stops every live structured-output turn at the closure judge, rough edge 14 |
 | Cost to reproduce the offline path | no key, no network |
 
 The two skipped live probes are skipped for a recorded reason, not for convenience:
@@ -172,7 +172,7 @@ recorded in this environment:
   `[VERIFIED: local file reports/diagnostics-live.json]`
 
 A probe that failed stays failed and a probe that could not be exercised stays skipped with the
-reason recorded. The thirteen rough edges, each with a reproduction, are in
+reason recorded. The fourteen rough edges, each with a reproduction, are in
 `docs/BUILDING-BLOCKS.md`. One of them is an original bug this project found and reported
 upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The maintainer
 reproduced it independently and invited a bounded fix `[VERIFIED:
@@ -181,8 +181,8 @@ is in the same thread `[VERIFIED:
 https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
 request against `dev` received a changes-requested review on 2026-12-03
 `[VERIFIED: https://github.com/openminion/openminion/pull/975]`. It is not merged. The review
-points and how each one is answered are in `docs/UPSTREAM-PR.md`. The other twelve rough edges
-were checked against the upstream tracker, and three of them were already reported there.
+points and how each one is answered are in `docs/UPSTREAM-PR.md`. The other thirteen rough edges
+were checked against the upstream tracker, and four of them were already reported there.
 
 ## The submission package
 
@@ -217,7 +217,7 @@ src/openminion_triage/cli.py          command line interface
 fixtures/issues.json                  the sample corpus
 examples/                            an OpenMinion config that names the key env var
 tests/                                unit tests, all offline
-docs/DEMO.md                          the 3 minute demo script
+docs/DEMO.md                          the demo script, about 3 minutes 45 seconds
 docs/WHAT-WE-LEARNED.md                the product feedback note
 ```
 

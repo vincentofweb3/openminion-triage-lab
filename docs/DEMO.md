@@ -1,13 +1,138 @@
 # Demo script
 
-A 3 minute demo for the hackathon submission. Every command is copy-paste ready, and every
-number in the narration comes from a run that really happened in this environment
+A demo of about 3 minutes 45 seconds for the hackathon submission. The submission checklist
+asks for a 1 to 5 minute video `[VERIFIED:
+https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`. Every command
+is copy-paste ready, and every number in the narration comes from a run that really happened
 `[VERIFIED: local file reports/runs/ISS-101-20261129T163407Z.json]` and
 `[VERIFIED: local file reports/diagnostics-live.json]`.
 
-## The one command version
+## Pick the live route first
 
-The whole sequence below is one command, so the recording is a single take:
+| Route | What it is | Status |
+|-------|------------|--------|
+| A. Cortensor Portal | the SDK's `openai` adapter pointed at `https://api.cortensor.app/v1`, model `oss-20b`, key in `CORTENSOR_API_KEY`, no bridge | not run by this project, which has no Portal key `[UNKNOWN]` |
+| B. AgentRouter through the local bridge | model `gpt-6.2-sol` through `openminion-triage bridge` | the whole demo ran live in 59 seconds on 0.1.24 `[VERIFIED: local file .openminion/logs/demo-rehearsal.log, kept out of git]` |
+| C. Offline only | the SDK's own echo provider | no decision and no tool call, so it is only the fallback, and the narration says so |
+
+Route A fits a Cortensor event best. The SDK ships a `cortensor-portal` preset with that base
+URL, that key variable and `oss-20b` as the recommended model `[VERIFIED: local file
+openminion/modules/llm/setup_catalog.py]`.
+
+Record on `openminion` 0.1.24, which the project pins. On 0.1.25 every live structured-output
+turn through route B stops at the closure judge; that is rough edge 14 in
+`docs/BUILDING-BLOCKS.md` `[VERIFIED: local file reports/runs/ISS-101-20261209T082223Z.json]`.
+
+## Before the recording
+
+None of this is filmed.
+
+1. Install, then check that the second command prints `0.1.24`:
+
+   ```bash
+   cd /path/to/openminion-triage-lab
+   uv sync --all-groups
+   uv run python -c "import importlib.metadata as m; print(m.version('openminion'))"
+   ```
+
+2. Route A. Write the Portal config once. It holds the name of the key variable, never the key:
+
+   ```bash
+   uv run python - <<'PY'
+   from openminion_triage.agent import write_provider_config
+
+   write_provider_config(
+       ".openminion/agents-portal.json",
+       "openai",
+       "oss-20b",
+       api_key_env="CORTENSOR_API_KEY",
+       base_url="https://api.cortensor.app/v1",
+       extra={"timeout_seconds": 480},
+   )
+   PY
+   ```
+
+   Load the key without echoing it, then run one turn and look for `state completed` and a
+   decision:
+
+   ```bash
+   read -rsp "key: " CORTENSOR_API_KEY && export CORTENSOR_API_KEY && echo
+   uv run openminion-triage run --issue ISS-101 --live \
+     --config .openminion/agents-portal.json --model oss-20b --timeout 1800
+   ```
+
+   If it fails, keep the receipt, because it is a finding, and record on route B.
+
+3. Route B. Start the bridge in its own terminal, which stays off camera:
+
+   ```bash
+   uv run openminion-triage bridge --port 8765 --upstream https://agentrouter.org/v1
+   ```
+
+   Write the config once:
+
+   ```bash
+   uv run python - <<'PY'
+   from openminion_triage.agent import write_provider_config
+
+   write_provider_config(
+       ".openminion/agents-agentrouter.json",
+       "openai",
+       "gpt-6.2-sol",
+       api_key_env="OPENAI_API_KEY",
+       base_url="http://127.0.0.1:8765/v1",
+       extra={"timeout_seconds": 300},
+   )
+   PY
+   ```
+
+   In the terminal that will be filmed, load the key without echoing it:
+
+   ```bash
+   read -rsp "key: " OPENAI_API_KEY && export OPENAI_API_KEY && echo
+   ```
+
+4. Rehearse the one command version below once. Every run writes a receipt into
+   `reports/runs/`; keep them, they are evidence.
+
+5. Prepare the screen: a short prompt, a clean terminal, a font of 16 points or more, a window
+   about 110 columns wide and notifications off.
+
+   ```bash
+   export PS1='$ '
+   clear
+   ```
+
+6. Load these tabs in the browser so they do not stall on camera:
+
+   ```text
+   https://github.com/openminion/openminion/issues/912
+   https://github.com/openminion/openminion/issues/912#issuecomment-7295339732
+   https://github.com/openminion/openminion/pull/975
+   ```
+
+7. Record at 1080p and test the microphone first.
+
+## On camera
+
+### 0:00 to 0:20, the intro
+
+The clean terminal in the project folder.
+
+Say: this is OpenMinion Triage Lab, my Hackathon #5 entry. It is an issue triage agent built on
+the real OpenMinion SDK, version 0.1.24, plus a lab that records which SDK building blocks work,
+which do not, and why. Everything you will see writes a file you can check.
+
+### 0:20 to 1:20, the one command
+
+Route A:
+
+```bash
+uv run openminion-triage demo --issue ISS-101 --live \
+  --config .openminion/agents-portal.json --model oss-20b --timeout 1800
+```
+
+Route B:
 
 ```bash
 uv run openminion-triage demo --issue ISS-101 --live \
@@ -15,185 +140,107 @@ uv run openminion-triage demo --issue ISS-101 --live \
 ```
 
 It prints five numbered steps: the corpus, the model backed run, the receipt, the diagnostics
-report and what we learned. It was rehearsed live in 59 seconds
-`[VERIFIED: local file .openminion/logs/demo-rehearsal.log, kept out of git]`.
+report and what we learned.
 
-With no live config it falls back to the offline echo provider and says so on screen.
+When step 1 shows the five issues, say: five issues in a local tracker. The agent reaches them
+only through three read-only tools registered with the SDK.
 
-## Before the recording
+While step 2 runs, about 50 seconds on route B, say: now a live turn. The SDK builds the agent
+from a config file, pins the first call to `read_issue`, and validates the answer against a
+`TriageDecision` schema. Then name the model: `oss-20b` on the Cortensor Portal, or
+`gpt-6.2-sol` through AgentRouter with a small local bridge, because that gateway only accepts
+the Responses API.
 
-The bridge and the config live outside git. Start them once, before the camera rolls:
+If the Portal is slow, cut the wait in the edit and caption it, for example "waited N minutes,
+cut". Never fake a run.
 
-```bash
-cd /path/to/03-cortensor-openminion
-uv sync --all-groups
-uv run openminion-triage bridge --port 8765 --upstream https://agentrouter.org/v1
-```
+### 1:20 to 2:10, walk back through the steps
 
-```bash
-uv run python - <<'PY'
-from openminion_triage.agent import write_provider_config
+Scroll up to step 2.
 
-write_provider_config(
-    ".openminion/agents-agentrouter.json",
-    "openai",
-    "gpt-6.2-sol",
-    api_key_env="OPENAI_API_KEY",
-    base_url="http://127.0.0.1:8765/v1",
-    extra={"timeout_seconds": 300},
-)
-PY
-```
+At the decision, say: state completed, one tool call, and the decision is a high priority
+startup bug with a concrete next action.
 
-The key stays in the environment. It is never written into the repository, the config or a
-receipt.
+At the step 3 table of claims, say: the receipt is the evidence for this exact run. Every claim
+in the decision is matched to the tool call that produced it, and a claim that cannot be traced
+is printed as unlinked instead of being dropped.
 
-If the provider is one that speaks chat completions, skip the bridge and point the config at
-the provider directly with `openminion setup --provider <p> --model <m> --no-chat`.
+At the step 4 header, say: the full live probe sweep was recorded on November 29 on this SDK
+version.
 
-## 0:00 - 0:25, the corpus and the one command
+At the step 5 headings, say: nine findings. The most useful one is a contract, not a crash: one
+optional field in a task sidecar silently turns a correct turn into a clarification. One is a
+release regression: 0.1.25 stops every JSON answer at the closure judge, so the lab pins 0.1.24
+and keeps the failed runs as receipts. And what worked: agents, tools, forced tools, sessions
+and output validation behaved as documented.
+
+### 2:10 to 2:45, the building blocks
 
 ```bash
-uv run openminion-triage list-issues
+uv run openminion-triage report --in reports/diagnostics-live.json | head -31 | cut -c1-120
 ```
 
-Say: five issues, one command per issue, every run writes a receipt.
+Say: eighteen SDK building blocks, probed live: agent creation, tool scopes, forced tools,
+output validation, subagents and the error paths. Sixteen exercised, none failed, two skipped
+with the reason recorded; for example, the SDK refuses a delegated memory grant in v1
+`[VERIFIED: local file reports/diagnostics-live.json]`.
 
-## 0:25 - 1:40, a real model-backed run
+### 2:45 to 3:30, the upstream bug and the fix pull request
 
-```bash
-uv run openminion-triage run --issue ISS-101 --live \
-  --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 1800
-```
+Open the three tabs in order: the issue, the maintainer's reply, the pull request.
 
-On screen:
+Say: while building this I found one real SDK bug. A provider config could not carry a custom
+request header, so a gateway that requires one refuses every turn. I reported it as issue 912
+with a reproduction that needs no credential, and the maintainer reproduced it and invited a
+fix. Pull request 975 is that fix. The first review asked for changes, and on December 9 I
+rebuilt it on the current dev branch and answered every point `[VERIFIED:
+https://github.com/openminion/openminion/pull/975#issuecomment-7546985638]`. It is waiting for
+a new review and it is not merged.
 
-```text
-issue ISS-101
-  mode     live
-  provider openai / gpt-6.2-sol
-  session   d1030213cba846f2bff3ae3c522b6cc9
-  run id    169eae1536044d8f810f441222d250ca
-  state     completed
-  tools     ['read_issue', 'list_issues', 'issue_stats']
-  stats     {'input_tokens': 13113, 'output_tokens': 3967, 'cache_read_tokens': 0,
-             'llm_calls': 4, 'tool_calls': 1, 'tool_errors': 0, 'duration_ms': 50544}
-## ISS-101 — high
+Check the pull request on the day of the recording and say what it shows if that has changed.
 
-- category: startup bug
-- summary: The Python application cannot start without a config file because an unhandled
-  FileNotFoundError aborts the process.
-- next action: Handle FileNotFoundError when loading the config by creating a default config,
-  and add a regression test that verifies startup succeeds when the file is absent.
-- confidence: 0.98
-- evidence:
-  - ISS-101 reports that the process aborts instead of creating a default config.
-  - The tracker records a 100% reproduction rate and 12 user reports.
-  - Tracker labels: bug, startup, python.
-  evidence
-    - [partial] read_issue: The Python application cannot start without a config file ...
-    - [none] unlinked: The tracker records a 100% reproduction rate and 12 user reports.
-  receipt   reports/runs/ISS-101-20261129T163407Z.json
-```
+### 3:30 to 3:45, the close
 
-Say: the model called `read_issue` through the SDK registry, the answer validated against the
-`TriageDecision` schema, and every claim in the decision is printed with the tool call that
-produced it. Two claims are `unlinked`, and they are printed as `unlinked` instead of being
-dropped.
+Say: the repository is github.com/vincentofweb3/openminion-triage-lab. The receipts, the reports
+and the probe code are all in it, and the offline checks run without a key.
 
-## 1:40 - 2:20, the same run as evidence
+## Never on screen
 
-```bash
-uv run openminion-triage receipt --in reports/runs/ISS-101-20261129T163407Z.json --relink
-```
-
-Say: the receipt is the evidence. It holds the decision, the tool observations, the SDK facts
-and the claim to tool links for that exact run. `--relink` recomputes the links with the current
-linker, which also matches numbers and labels, and says so on screen; the recorded file does not
-change. All four claims of this run now trace back to the `read_issue` call.
-
-## 2:20 - 2:50, the diagnostics report
-
-```bash
-uv run openminion-triage report --in reports/diagnostics-live.json
-```
-
-On screen, the header:
-
-```text
-- provider: `openai`
-- model: `gpt-6.2-sol`
-- mode: `live`
-- probes: 18 (16 exercised, 0 failed, 2 skipped)
-- agent runs: 6
-```
-
-Say: eighteen building blocks, each with a status that was recorded, not claimed. Two are
-skipped and the report says why. The offline report has one genuine failure, the echo provider
-cannot satisfy the schema, and it stays failed.
-
-## 2:50 - 3:00, what we learned
-
-Open `docs/WHAT-WE-LEARNED.md` on screen and read the five headings.
-
-Say: the most useful finding is not a crash, it is a contract. One optional field in a task
-sidecar can silently turn a correct turn into a clarification, and the SDK reports that as a
-clarification rather than as a contract violation.
-
-## 3:00 - 3:30, the upstream report and the fix pull request
-
-Open the issue in the browser, on the report and on the maintainer's reply, then on the pull
-request.
-
-```text
-report        https://github.com/openminion/openminion/issues/912
-acknowledged  https://github.com/openminion/openminion/issues/912#issuecomment-7295339732
-pull request  https://github.com/openminion/openminion/pull/975
-```
-
-Say: this project found one original bug in the SDK. The provider config could not carry a custom
-request header, so a provider that needs one refuses every turn. The report carries an offline
-reproduction that needs no credential. The maintainer reproduced it independently and invited a
-bounded fix. The fix pull request is against `dev`, and the maintainer's review asked for
-changes; say which review points the current revision answers, and say plainly that it is not
-merged.
+- `.env`, `env`, `printenv`, an `echo` of a variable, or a key in any form.
+- The bridge terminal of route B.
+- The contents of `.openminion/`.
 
 ## If the live provider is not reachable
 
-The offline path needs no key and no network, and it is the same SDK with the SDK's own echo
-provider:
+Stop and try once more. If the provider is down, run the offline path, which is the same SDK
+with its own echo provider, and say plainly that the live path failed:
 
 ```bash
-uv run openminion-triage run --issue ISS-101
+uv run openminion-triage demo --issue ISS-101
 uv run openminion-triage report --in reports/diagnostics-echo.json
 ```
 
-Say: the offline report is 18 probes, 15 exercised, 1 failed, 2 skipped. The one failure is
-the structured output, because the echo provider answers with plain text. That is the honest
-reason the live path exists.
+Say: the offline report is 18 probes, 15 exercised, 1 failed and 2 skipped
+`[VERIFIED: local file reports/diagnostics-echo.json]`. The one failure is the structured
+output, because the echo provider answers with plain text, and that is why the live path
+exists.
+
+Never edit a report or a receipt to make it look better.
 
 ## What the video must contain
 
-The submission checklist asks for a 1 to 5 minute video `[VERIFIED:
-https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`. This script
-covers the four required elements:
-
 | Requirement | Where it is in the video |
 |-------------|--------------------------|
-| the agent running | 0:25 to 1:40, one live turn against `gpt-6.2-sol` |
-| its result | the decision and the evidence links on screen |
-| the building blocks tested | 2:20 to 2:50, the live probe table |
-| what worked and what did not | 2:50 to 3:00, `docs/WHAT-WE-LEARNED.md` |
-| the upstream report and the fix pull request | 3:00 to 3:30, issue 912 and pull request 975 |
+| the agent running | 0:20 to 1:20, one live turn |
+| its result | 1:20 to 2:10, the decision and the claim links |
+| the building blocks tested | 2:10 to 2:45, the live probe table |
+| what worked and what did not | 1:20 to 2:10, the step 5 headings |
+| the upstream report and the fix pull request | 2:45 to 3:30, issue 912 and pull request 975 |
 
-## Recording checklist
+## After the recording
 
-- Start the bridge before the camera rolls, then run the one command version.
-- Keep the terminal at a readable size, the run takes about 52 seconds and the whole sequence
-  about a minute.
-- If the provider is down, the fallback on this page still shows the offline report and the
-  offline run, and the narration says the live path failed. Do not fake a live run.
-- Do not show the key or a terminal prompt that prints the environment. The config names the
-  key environment variable and the SDK reads the value itself.
-- Open the issue and the pull request in the browser before the recording, so the tab is already
-  loaded and the page does not stall on camera.
+1. Upload the video as an unlisted YouTube video or to Loom, and copy the link.
+2. Replace the `TODO` video line in `docs/SUBMISSION.md` with the link.
+3. Open the Hackathon #5 pull request in `cortensor/community-projects`, as described in
+   `docs/SUBMISSION.md`.
+4. Submit the build on DoraHacks.

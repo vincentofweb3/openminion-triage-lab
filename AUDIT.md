@@ -11,7 +11,7 @@ bridge so the SDK can talk to a gateway that only serves the OpenAI Responses AP
 
 | Command | Result |
 |---------|--------|
-| `uv sync --all-groups` | installed openminion 0.1.25 and the dev group; the live evidence below was recorded on 0.1.24 |
+| `uv sync --all-groups` | installed openminion 0.1.24, pinned, and the dev group; the live evidence below was recorded on 0.1.24 |
 | `uv run pytest -q` | 77 tests passed |
 | `uv run ruff check .` | all checks passed |
 | `uv run mypy src` | success, no issues in 12 source files |
@@ -128,7 +128,7 @@ the gateway requires.
 
 ## Rough edges found
 
-Thirteen, each with a reproduction in `docs/BUILDING-BLOCKS.md`. Three of them were checked
+Fourteen, each with a reproduction in `docs/BUILDING-BLOCKS.md`. Four of them were checked
 against the upstream issue tracker, and that check changed what this project claims:
 
 | # | Rough edge | Status upstream |
@@ -146,6 +146,7 @@ against the upstream issue tracker, and that check changed what this project cla
 | 11 | The same gateway rejects an object `tool_choice` with `500 ... tool_choice of type string`, which is the shape the SDK uses to pin a single tool | a gateway shape difference, not an SDK defect |
 | 12 | The `output_type` schema is never advertised to the provider, so the caller has to state the schema in the instructions as well, and the validation error does not mention the schema | already reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]` |
 | 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`; the maintainer reproduced it and invited a bounded fix `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`; the fix pull request has a changes-requested review and is not merged `[VERIFIED: https://github.com/openminion/openminion/pull/975]` |
+| 14 | On 0.1.25 the SDK decodes the closure judge's JSON string `final_answer` into an object, the judgment fails validation and the turn stops, so every live structured-output turn of this project failed | already reported upstream by another builder `[VERIFIED: https://github.com/openminion/openminion/issues/1050]`, fix pull request open `[VERIFIED: https://github.com/openminion/openminion/pull/1053]`; this project pins 0.1.24 |
 
 Number 13 is the one original bug this project found. The reproduction is offline and needs no
 credential: a local server answers `401` unless the request carries a marker header, and the

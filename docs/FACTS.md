@@ -2,8 +2,14 @@
 
 ## Verified
 
-- The `openminion` package resolves to version 0.1.25 in this environment; the live evidence was
-  recorded on 0.1.24 `[VERIFIED: local environment]`.
+- The project pins `openminion` 0.1.24, and the live evidence was recorded on 0.1.24
+  `[VERIFIED: local file pyproject.toml]`.
+- On 0.1.25 the SDK decodes a JSON string in a `submit_output` argument into an object for every
+  provider except the Cortensor Portal, so a closure judgment whose `final_answer` holds a JSON
+  answer fails validation and the turn stops `[VERIFIED: local file
+  openminion/modules/llm/providers/bridge.py]` `[VERIFIED: local file
+  openminion/modules/brain/loop/adaptive/finalization.py]`. Another builder reported it
+  `[VERIFIED: https://github.com/openminion/openminion/issues/1050]`.
 - `Agent` accepts `instructions`, `output_type`, `agent_id`, `model`, `tools`, `forced_tools`,
   `handoffs`, `name`, `session_id`, `config_path` and `runtime`, and `Agent.run` accepts
   `session_id`, `thread_id`, `timeout_seconds`, `approval_callback` and `cancel_event`

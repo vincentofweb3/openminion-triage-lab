@@ -22,9 +22,11 @@ Replace the placeholder marked `TODO` before submitting: the demo video does not
 The lab is one workflow: triage one issue from a tracker. The SDK does the work, the project
 adds the receipt.
 
-The SDK is `openminion` 0.1.25. The live evidence below was recorded on 0.1.24, and the
-offline probe statuses are identical on both versions `[VERIFIED: local file
-reports/diagnostics-echo.json]`.
+The SDK is `openminion` 0.1.24, pinned `[VERIFIED: local file pyproject.toml]`, and the live
+evidence below was recorded on it. The offline probe statuses are identical on 0.1.24 and
+0.1.25 `[VERIFIED: local file reports/diagnostics-echo.json]`. The project does not run on
+0.1.25 because that release stops every live structured-output turn at the closure judge,
+rough edge 14 `[VERIFIED: https://github.com/openminion/openminion/issues/1050]`.
 
 1. `Agent(instructions=..., tools=[...], output_type=TriageDecision, session_id=...)` is built
    from an OpenMinion config file, so the SDK owns the provider, the runtime and the policy

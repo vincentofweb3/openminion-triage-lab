@@ -5,19 +5,21 @@ The submission checklist asks for a note with actionable product feedback
 This is that note. Every finding below was observed by running the SDK, and every one has a
 reproduction that another builder can run without our project.
 
-The upstream issue tracker was checked before writing this note, and the check changed two of
-the six findings: finding 1 is already reported upstream
+The upstream issue tracker was checked before writing this note, and the check changed three of
+the nine findings: finding 1 is already reported upstream
 `[VERIFIED: https://github.com/openminion/openminion/issues/719]` and
 `[VERIFIED: https://github.com/openminion/openminion/issues/870]`, and finding 2 is already
 reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]`. They are
-kept here with our own reproduction, and they are not claimed as new. Finding 6 is the one
-original bug this project found, and it is reported upstream with a self contained
+kept here with our own reproduction, and they are not claimed as new. Finding 9 was reported
+upstream by another builder before this project hit it `[VERIFIED:
+https://github.com/openminion/openminion/issues/1050]`, and it is not claimed as new
+either. Finding 7 is the one original bug this project found, and it is reported upstream with a self contained
 reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
 
-Environment of every finding: `openminion` 0.1.24 from PyPI, Python 3.12.3, Linux
-`[VERIFIED: local environment]`. The project now runs on 0.1.25, and the offline probe statuses
-are identical on both versions `[VERIFIED: local file reports/diagnostics-echo.json]`; the live
-findings have not been re-run on 0.1.25 `[UNKNOWN]`.
+Environment of findings 1 to 8: `openminion` 0.1.24 from PyPI, Python 3.12.3, Linux
+`[VERIFIED: local environment]`. Finding 9 was observed on 0.1.25, and it is why the project is
+pinned to 0.1.24 `[VERIFIED: local file pyproject.toml]`. The offline probe statuses are
+identical on both versions `[VERIFIED: local file reports/diagnostics-echo.json]`.
 
 The full evidence, with every status and every run, is in `docs/BUILDING-BLOCKS.md` and in
 `reports/diagnostics-live.json`.
@@ -237,6 +239,41 @@ the tokens go without a proxy, and offer a lean profile for deterministic read-o
 no freshness classifier when the agent has no time-sensitive tool, and no judge call when
 `output_type` already validates the answer.
 
+## 9. On 0.1.25 a JSON answer stops the turn at the closure judge
+
+**Severity: high for any agent with `output_type`. Already reported upstream.**
+
+After the tool loop the SDK asks a closure judge to approve the turn through a `submit_output`
+tool call. When the answer is a JSON object, as it is for any `output_type`, the judge copies it
+into `ClosureJudgment.final_answer` as a JSON string. Before validation, the SDK decodes every
+string argument that starts with `{` or `[` into an object, for every provider except the
+Cortensor Portal `[VERIFIED: local file openminion/modules/llm/providers/bridge.py]`. The
+`final_answer` field must be a string, so the judgment fails validation. 0.1.24 has the same
+decoding and carries on; 0.1.25 adds a stop for a failed judgment, and the turn ends with
+`[act] closure judgment unavailable; turn marked unverified and stopped`
+`[VERIFIED: local file openminion/modules/brain/loop/adaptive/finalization.py]`.
+
+Observed on 2026-12-09, on 0.1.25 against `gpt-6.2-sol`: three live rehearsals of ISS-101 ended
+in `output_validation` with that message
+`[VERIFIED: local file reports/runs/ISS-101-20261209T080048Z.json]`
+`[VERIFIED: local file reports/runs/ISS-101-20261209T080325Z.json]`
+`[VERIFIED: local file reports/runs/ISS-101-20261209T082223Z.json]`.
+The bridge log shows a `200` for every call and a judge reply with `satisfied: true` and
+`next_action: close` `[VERIFIED: local file .openminion/logs/bridge-debug.jsonl, kept out of
+git]`. Replaying the recorded gateway replies through the bridge gives
+`final_answer: Input should be a valid string` on 0.1.25 and a completed run with a validated
+decision on 0.1.24 `[VERIFIED: local run, 2026-12-09, replay of the bridge log]`.
+
+Another builder reported this bug upstream before this project hit it `[VERIFIED:
+https://github.com/openminion/openminion/issues/1050]`, and a fix pull request is open `[VERIFIED:
+https://github.com/openminion/openminion/pull/1053]`. It is not claimed as new. This project pins `openminion==0.1.24`
+until a release carries the fix `[VERIFIED: local file pyproject.toml]`.
+
+**Product feedback.** Decode a string argument only where the schema expects an object. A
+closure judge whose reply cannot be parsed should not stop a turn that already produced its
+answer: retry the judge once, or hand the answer to `output_type` validation and mark the turn
+as unjudged.
+
 ## What worked
 
 Worth saying, because the point of a builder round is to find out what to keep.
@@ -267,5 +304,7 @@ Worth saying, because the point of a builder round is to find out what to keep.
   that has moved on.
 - A structured output path that tells the provider about the schema, so `output_type` stops
   being a post-hoc text check.
+- A closure judge that cannot stop a turn over its own parsing failure, so a release does not
+  silently break every agent that returns JSON.
 - A clearer error when a model violates the task sidecar contract, instead of a clarification
   request to a user who did nothing wrong.

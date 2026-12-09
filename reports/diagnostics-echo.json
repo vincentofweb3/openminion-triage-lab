@@ -2,8 +2,8 @@
   "provider": "echo",
   "model": "echo",
   "mode": "offline",
-  "generated_at": "2026-12-09T00:57:48.663310+00:00",
-  "sdk_version": "0.1.25",
+  "generated_at": "2026-12-09T10:05:54.763675+00:00",
+  "sdk_version": "0.1.24",
   "summary": {
     "probes": 18,
     "exercised": 15,
@@ -40,7 +40,7 @@
     {
       "name": "plain_turn",
       "status": "exercised",
-      "detail": "session e9241fa70cab4470b1cf65aaf0c739cc, llm calls 3, tools called []"
+      "detail": "session 759f3eabffcd40dfabff70ac60781ecd, llm calls 3, tools called []"
     },
     {
       "name": "session_id_pinning",
@@ -50,7 +50,7 @@
     {
       "name": "run_state_and_stats",
       "status": "exercised",
-      "detail": "run state completed, stats {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 361}"
+      "detail": "run state completed, stats {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 480}"
     },
     {
       "name": "output_type_validation",
@@ -70,12 +70,12 @@
     {
       "name": "subagent_delegation",
       "status": "exercised",
-      "detail": "child session de54c0fc005941e09479373d192abc86, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-dde5a43eaee6"
+      "detail": "child session 718c1fa434514d15b6f248fb1e77319d, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-459580a624e5"
     },
     {
       "name": "provider_error_path",
       "status": "exercised",
-      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_69fd9118."
+      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_03f1191b."
     },
     {
       "name": "turn_timeout_path",
@@ -108,8 +108,8 @@
       "issue_id": "ISS-101",
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
-      "session_id": "e9241fa70cab4470b1cf65aaf0c739cc",
-      "run_id": "061445cb4cee4b1fa643a2b61df149b3",
+      "session_id": "759f3eabffcd40dfabff70ac60781ecd",
+      "run_id": "f112489fc36e4e9989ae897ec44af651",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -118,7 +118,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 361
+        "duration_ms": 480
       },
       "error": null,
       "error_kind": null,
@@ -140,7 +140,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "361"
+        "elapsed_ms": "480"
       }
     },
     {
@@ -148,7 +148,7 @@
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
       "session_id": "probe-session-001",
-      "run_id": "d8f9b8ae094f44638c1b18b847e0d9a4",
+      "run_id": "c7cf6e7479674a1aa8f7be819bb43fdf",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -157,7 +157,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 317
+        "duration_ms": 0
       },
       "error": null,
       "error_kind": null,
@@ -179,7 +179,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "317"
+        "elapsed_ms": "-466"
       }
     },
     {
@@ -208,8 +208,8 @@
       "issue_id": "ISS-101",
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
-      "session_id": "6b52649a1f444eaaa04ac4b4b8cb424c",
-      "run_id": "215e9c7b0b764aea8458decf01cbbe6e",
+      "session_id": "a2a40b1be9334f44b241e537574ff148",
+      "run_id": "262d26d9a0aa4a2e9f1380976d92499f",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -218,7 +218,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 347
+        "duration_ms": 391
       },
       "error": null,
       "error_kind": null,
@@ -240,7 +240,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "347"
+        "elapsed_ms": "391"
       }
     },
     {
@@ -251,7 +251,7 @@
       "run_id": null,
       "run_state": null,
       "stats": {},
-      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_69fd9118.",
+      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_03f1191b.",
       "error_kind": "provider_error",
       "error_class": "ProviderError",
       "tools": [

@@ -760,7 +760,7 @@ wheels = [
 
 [[package]]
 name = "openminion"
-version = "0.1.25"
+version = "0.1.24"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiosqlite" },
@@ -780,9 +780,9 @@ dependencies = [
     { name = "typer" },
     { name = "tzdata" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/50/c6/12377ead6d498e07e7f072127fc3fad1ead3f07c2ce058f86ed828978490/openminion-0.1.25.tar.gz", hash = "sha256:ca9727fe1742d03d81e18a544e493d72c132293e5ce1bab421325a5f1fe24e12", size = 3731321, upload-time = "2026-12-03T04:48:39.167Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/5a/a1faa01f284359c93d05b9e322d50f9e5b6b3dfe5c8408a4fb0695d494d3/openminion-0.1.24.tar.gz", hash = "sha256:70799b1b55e6d34b8d71c9dbe5cc87569908deb079f1874a20386a24bc797e80", size = 3689428, upload-time = "2026-11-21T14:43:05.247Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e2/fb/87877fceeb6fbba08a300906efe0a23e3270ca125adeeb6a45e5422cafea/openminion-0.1.25-py3-none-any.whl", hash = "sha256:f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce", size = 4939497, upload-time = "2026-12-03T04:48:37.218Z" },
+    { url = "https://files.pythonhosted.org/packages/51/21/35a533d2044c42c9add4b9c6ea5344fc2a246d5e83ec5b689be642ad8dcf/openminion-0.1.24-py3-none-any.whl", hash = "sha256:d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff", size = 4891546, upload-time = "2026-11-21T14:43:03.278Z" },
 ]
 
 [[package]]
@@ -803,7 +803,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "openminion", specifier = ">=0.1.25,<0.2" },
+    { name = "openminion", specifier = "==0.1.24" },
     { name = "pydantic", specifier = ">=2.7" },
 ]
 
