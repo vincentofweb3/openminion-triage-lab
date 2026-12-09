@@ -8,14 +8,14 @@ The Hackathon #5 pull requests go to `cortensor/community-projects`, one `apps/<
 entry, titled `[Hackathon #5] feat(apps): add <name> (<version>, MIT, openminion==<version>)`
 `[VERIFIED: https://github.com/cortensor/community-projects/pulls]`.
 
-Replace the placeholder marked `TODO` before submitting: the demo video does not exist yet.
+The demo video is recorded and public to anyone with the link `[VERIFIED: https://youtu.be/MsJ6ud71jJY]`.
 
 ## Public project
 
 - Repository: https://github.com/vincentofweb3/openminion-triage-lab
 - License: MIT
 - Setup and run: `README.md`
-- Demo video: `TODO: link to the 1 to 5 minute recording`
+- Demo video: https://youtu.be/MsJ6ud71jJY
 
 ## Short explanation of the OpenMinion SDK workflow
 

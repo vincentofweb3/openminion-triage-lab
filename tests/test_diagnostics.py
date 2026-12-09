@@ -31,6 +31,18 @@ def test_markdown_contains_the_probe_table() -> None:
     assert "provider: `echo`" in markdown
 
 
+def test_a_saved_report_loads_back_with_its_runs_and_rough_edges() -> None:
+    report = DiagnosticsReport(provider="openai", model="m", mode="live", sdk_version="0.1.24")
+    report.record("a", EXERCISED, "ok")
+    report.record("b", SKIPPED, "not reachable")
+    report.add_run({"issue_id": "ISS-101", "run_state": "completed"})
+    report.add_run({"issue_id": "ISS-102", "run_state": "completed"})
+    report.add_rough_edge("an edge")
+    loaded = DiagnosticsReport.from_dict(report.to_dict())
+    assert loaded.to_dict() == report.to_dict()
+    assert "- agent runs: 2" in loaded.to_markdown()
+
+
 def test_json_payload_round_trips_the_summary() -> None:
     report = DiagnosticsReport()
     report.record("a", EXERCISED, "ok")

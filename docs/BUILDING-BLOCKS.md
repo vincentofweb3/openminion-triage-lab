@@ -421,6 +421,9 @@ SDK version `[VERIFIED: local run, 2026-12-09, replay of the bridge log]`.
 0.1.24  state completed, 4 llm calls, 1 tool call, decision ISS-101 high
 ```
 
+After the pin, a live run of the same issue on 0.1.24 completed with a validated decision
+`[VERIFIED: local file reports/runs/ISS-101-20261209T102130Z.json]`.
+
 Observed on 2026-12-09, on 0.1.25 against `gpt-6.2-sol`: three live rehearsals of ISS-101 ended
 in `output_validation` with that message
 `[VERIFIED: local file reports/runs/ISS-101-20261209T080048Z.json]`

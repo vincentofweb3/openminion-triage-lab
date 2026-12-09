@@ -263,6 +263,8 @@ The bridge log shows a `200` for every call and a judge reply with `satisfied: t
 git]`. Replaying the recorded gateway replies through the bridge gives
 `final_answer: Input should be a valid string` on 0.1.25 and a completed run with a validated
 decision on 0.1.24 `[VERIFIED: local run, 2026-12-09, replay of the bridge log]`.
+After the pin, a live run of the same issue on 0.1.24 completed with a validated decision
+`[VERIFIED: local file reports/runs/ISS-101-20261209T102130Z.json]`.
 
 Another builder reported this bug upstream before this project hit it `[VERIFIED:
 https://github.com/openminion/openminion/issues/1050]`, and a fix pull request is open `[VERIFIED:

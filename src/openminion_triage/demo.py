@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -29,6 +30,7 @@ class DemoOptions:
     model: str | None
     timeout_seconds: float | None
     live: bool
+    command: str
 
 
 def _banner(step: str, title: str, started: float) -> None:
@@ -62,22 +64,7 @@ def _print_decision(run: object, receipt_payload: dict[str, object] | None) -> N
 
 
 def _print_report_header(path: Path) -> None:
-    import json
-
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    report = DiagnosticsReport(
-        provider=str(payload.get("provider", "unknown")),
-        model=str(payload.get("model", "unknown")),
-        mode=str(payload.get("mode", "offline")),
-        generated_at=str(payload.get("generated_at", "")),
-        sdk_version=str(payload.get("sdk_version", "not recorded")),
-    )
-    for probe in payload.get("probes", []):
-        report.record(
-            str(probe.get("name", "unknown")),
-            str(probe.get("status", "skipped")),
-            str(probe.get("detail", "")),
-        )
+    report = DiagnosticsReport.from_dict(json.loads(path.read_text(encoding="utf-8")))
     print("\n".join(report.to_markdown().splitlines()[:12]))
 
 
@@ -94,30 +81,29 @@ def _run_once(
     store: IssueStore,
     config_path: Path,
     live: bool,
-    issue: str,
-    model: str | None,
-    timeout_seconds: float | None,
-    reports: Path,
+    options: DemoOptions,
 ) -> tuple[object, Path | None, dict[str, object] | None]:
     run = run_triage(
         store,
         config_path,
-        issue,
-        model=model,
+        options.issue,
+        model=options.model,
         structured=live,
-        timeout_seconds=timeout_seconds,
+        timeout_seconds=options.timeout_seconds,
     )
     moment = datetime.now(UTC)
-    issue_row = store.require(issue)
+    issue_row = store.require(options.issue)
     receipt_payload = build_receipt(
         run,
         issue_row,
         mode="live" if live else "offline",
         config_path=config_path,
-        command=f"openminion-triage demo --issue {issue}",
+        command=options.command,
         moment=moment,
     )
-    receipt_path = write_receipt(receipt_payload, default_receipt_path(reports, issue, moment))
+    receipt_path = write_receipt(
+        receipt_payload, default_receipt_path(options.reports, options.issue, moment)
+    )
     return run, receipt_path, receipt_payload
 
 
@@ -149,15 +135,7 @@ def run_demo(options: DemoOptions) -> int:
             "the echo provider answers with plain text, so the structured output check is "
             "skipped here. That failure is recorded as a failed probe in the offline report."
         )
-    run, receipt_path, receipt_payload = _run_once(
-        store,
-        Path(config_path),
-        live,
-        options.issue,
-        options.model,
-        options.timeout_seconds,
-        options.reports,
-    )
+    run, receipt_path, receipt_payload = _run_once(store, Path(config_path), live, options)
     print(f"issue {getattr(run, 'issue_id', options.issue)}")
     print(f"  mode     {'live' if live else 'offline'}")
     print(f"  provider {getattr(run, 'provider', 'unknown')} / {getattr(run, 'model', 'unknown')}")

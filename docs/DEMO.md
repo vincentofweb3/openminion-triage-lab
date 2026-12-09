@@ -192,10 +192,11 @@ Open the three tabs in order: the issue, the maintainer's reply, the pull reques
 Say: while building this I found one real SDK bug. A provider config could not carry a custom
 request header, so a gateway that requires one refuses every turn. I reported it as issue 912
 with a reproduction that needs no credential, and the maintainer reproduced it and invited a
-fix. Pull request 975 is that fix. The first review asked for changes, and on December 9 I
-rebuilt it on the current dev branch and answered every point `[VERIFIED:
-https://github.com/openminion/openminion/pull/975#issuecomment-7546985638]`. It is waiting for
-a new review and it is not merged.
+fix. Pull request 975 is that fix. The first review asked for changes. I rebuilt it on
+December 9, and the second review confirmed those points are fixed and asked for three more:
+keep the existing config constructors exactly compatible, tighten one test helper, and word one
+validation boundary more precisely `[VERIFIED:
+https://github.com/openminion/openminion/pull/975#pullrequestreview-6257421160]`. It is still in review and it is not merged.
 
 Check the pull request on the day of the recording and say what it shows if that has changed.
 

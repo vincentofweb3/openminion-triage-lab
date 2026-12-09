@@ -175,7 +175,7 @@ def _cmd_run(args: argparse.Namespace, argv: list[str]) -> int:
     if not args.no_receipt:
         moment = datetime.now(UTC)
         issue = store.require(args.issue)
-        command = "openminion-triage " + " ".join(shlex.quote(part) for part in argv)
+        command = _command_line(argv)
         receipt_payload = build_receipt(
             run,
             issue,
@@ -253,22 +253,7 @@ def _cmd_probe(args: argparse.Namespace) -> int:
 
 def _cmd_report(args: argparse.Namespace) -> int:
     payload = json.loads(Path(args.source).read_text(encoding="utf-8"))
-    report = DiagnosticsReport(
-        provider=str(payload.get("provider", "unknown")),
-        model=str(payload.get("model", "unknown")),
-        mode=str(payload.get("mode", "offline")),
-        generated_at=str(payload.get("generated_at", "")),
-        sdk_version=str(payload.get("sdk_version", "not recorded")),
-    )
-    for probe in payload.get("probes", []):
-        report.record(
-            str(probe.get("name", "unknown")),
-            str(probe.get("status", "skipped")),
-            str(probe.get("detail", "")),
-        )
-    report.runs = list(payload.get("runs", []))
-    report.rough_edges = list(payload.get("rough_edges", []))
-    print(report.to_markdown())
+    print(DiagnosticsReport.from_dict(payload).to_markdown())
     return 0
 
 
@@ -308,7 +293,11 @@ def _cmd_bridge(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_demo(args: argparse.Namespace) -> int:
+def _command_line(argv: list[str]) -> str:
+    return "openminion-triage " + " ".join(shlex.quote(part) for part in argv)
+
+
+def _cmd_demo(args: argparse.Namespace, argv: list[str]) -> int:
     options = DemoOptions(
         fixtures=Path(args.fixtures),
         reports=Path(args.reports),
@@ -317,6 +306,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         model=args.model,
         timeout_seconds=args.timeout,
         live=bool(args.live),
+        command=_command_line(argv),
     )
     return run_demo(options)
 
@@ -345,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "bridge":
         return _cmd_bridge(args)
     if args.command == "demo":
-        return _cmd_demo(args)
+        return _cmd_demo(args, raw_argv)
     parser.error(f"unknown command {args.command}")
     return 2
 

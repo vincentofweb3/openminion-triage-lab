@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -54,6 +55,25 @@ class DiagnosticsReport:
     @property
     def skipped_count(self) -> int:
         return sum(1 for probe in self.probes if probe.status == SKIPPED)
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> DiagnosticsReport:
+        report = cls(
+            provider=str(payload.get("provider", "unknown")),
+            model=str(payload.get("model", "unknown")),
+            mode=str(payload.get("mode", "offline")),
+            generated_at=str(payload.get("generated_at", "")),
+            sdk_version=str(payload.get("sdk_version", "not recorded")),
+        )
+        for probe in payload.get("probes", []):
+            report.record(
+                str(probe.get("name", "unknown")),
+                str(probe.get("status", SKIPPED)),
+                str(probe.get("detail", "")),
+            )
+        report.runs = list(payload.get("runs", []))
+        report.rough_edges = list(payload.get("rough_edges", []))
+        return report
 
     def to_dict(self) -> dict[str, Any]:
         return {

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from openminion_triage.cli import main
+from openminion_triage.demo import OFFLINE_REPORT
 
 
 def test_the_demo_runs_every_step_and_writes_a_receipt(
@@ -31,23 +32,17 @@ def test_the_demo_runs_every_step_and_writes_a_receipt(
     assert "mode     offline" in output
     assert "the echo provider answers with plain text" in output
     assert "## What worked" in output
+    recorded_runs = json.loads(OFFLINE_REPORT.read_text(encoding="utf-8"))["summary"]["runs"]
+    assert recorded_runs > 0
+    assert f"- agent runs: {recorded_runs}" in output
 
 
-def test_the_demo_receipt_is_a_valid_receipt(
+def test_the_demo_receipt_is_valid_and_records_the_command_as_typed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     reports = tmp_path / "reports"
-    main(
-        [
-            "demo",
-            "--issue",
-            "ISS-102",
-            "--fixtures",
-            str(Path(__file__).resolve().parents[1] / "fixtures" / "issues.json"),
-            "--reports",
-            str(reports),
-        ]
-    )
+    fixtures = str(Path(__file__).resolve().parents[1] / "fixtures" / "issues.json")
+    main(["demo", "--issue", "ISS-102", "--fixtures", fixtures, "--reports", str(reports)])
     capsys.readouterr()
     receipts = sorted((reports / "runs").glob("ISS-102-*.json"))
     assert len(receipts) == 1
@@ -55,6 +50,9 @@ def test_the_demo_receipt_is_a_valid_receipt(
     assert payload["issue"]["id"] == "ISS-102"
     assert payload["mode"] == "offline"
     assert payload["receipt_version"] == 1
+    assert payload["command"] == (
+        f"openminion-triage demo --issue ISS-102 --fixtures {fixtures} --reports {reports}"
+    )
 
 
 def test_a_missing_live_config_falls_back_to_the_offline_provider(

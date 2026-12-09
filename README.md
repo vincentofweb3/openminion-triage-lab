@@ -7,6 +7,8 @@ that was exercised and every rough edge that was found.
 The point of the lab is not the triage. It is the evidence: which SDK features work, how they
 behave, and where they surprise you.
 
+Demo video: https://youtu.be/MsJ6ud71jJY
+
 The live path of this project completed the whole corpus against `gpt-6.2-sol`: five issues,
 five completed runs, five validated decisions. The SDK called `read_issue` through its own
 tool registry every time, and the run receipt ties every claim of a decision back to that
@@ -20,7 +22,7 @@ tool call `[VERIFIED: local file reports/runs/]`.
 | Live probe list | 18 probes, 16 exercised, 0 failed, 2 skipped, 6 agent runs |
 | Offline probe list | 18 probes, 15 exercised, 1 failed, 2 skipped, 6 agent runs |
 | Rough edges found | 14, each with a reproduction, cross-checked against the upstream tracker |
-| Tests | 77, all offline, ruff and mypy strict clean |
+| Tests | 78, all offline, ruff and mypy strict clean |
 | SDK | `openminion` 0.1.24, pinned: 0.1.25 stops every live structured-output turn at the closure judge, rough edge 14 |
 | Cost to reproduce the offline path | no key, no network |
 

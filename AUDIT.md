@@ -12,7 +12,7 @@ bridge so the SDK can talk to a gateway that only serves the OpenAI Responses AP
 | Command | Result |
 |---------|--------|
 | `uv sync --all-groups` | installed openminion 0.1.24, pinned, and the dev group; the live evidence below was recorded on 0.1.24 |
-| `uv run pytest -q` | 77 tests passed |
+| `uv run pytest -q` | 78 tests passed |
 | `uv run ruff check .` | all checks passed |
 | `uv run mypy src` | success, no issues in 12 source files |
 | `uv run openminion-triage probe --out reports/diagnostics-echo.json` | 18 probes: 15 exercised, 1 failed, 2 skipped; 6 agent runs |
@@ -164,8 +164,9 @@ provider config has no key that can add it.
 
 ## Next steps for a human
 
-1. Record the demo with the script in `docs/DEMO.md`; the event asks for a 1 to 5 minute
-   video `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
+1. The demo is recorded with the script in `docs/DEMO.md` `[VERIFIED: https://youtu.be/MsJ6ud71jJY]`; the event
+   asks for a 1 to 5 minute video `[VERIFIED:
+   https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
 2. Submit the build. The paste ready text is in `docs/SUBMISSION.md`. The public repository is
    https://github.com/vincentofweb3/openminion-triage-lab and the event asks for a public
    source repository, a README, one working example, the building blocks note and the

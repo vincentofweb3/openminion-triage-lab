@@ -185,8 +185,15 @@ The reproduction from the issue, run through the SDK `Agent` against a local ser
 - The revision is pushed as `f74de11f`, the pull request body was rewritten for it, and a
   point by point reply to the review was posted on 2026-12-09
   `[VERIFIED: https://github.com/openminion/openminion/pull/975#issuecomment-7546985638]`.
-  The pull request is waiting for a new review and is not merged, and it reported no CI checks
-  right after the push `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+- A second review on 2026-12-09 at `f74de11f` confirmed that the earlier findings are addressed
+  and asked for three more changes `[VERIFIED:
+  https://github.com/openminion/openminion/pull/975#pullrequestreview-6257421160]`: keep the positional
+  construction of the existing provider dataclasses, remove the blanket `LLMCtlError` catch from
+  the capture test helper, and align the description's "when config loads" wording with the
+  boundary where validation actually runs. The compatibility claim in the section on `base/`
+  above did not hold: moving `http_connection_reuse_enabled` into a keyword-only base shifts
+  every field that came after it, so a positional `OpenAIProviderConfig` call sets a different
+  field. The pull request is not merged.
 - The fix pull request belongs in the OpenMinion repository, which is where the event asks for
   it; the Hackathon #5 pull request in `cortensor/community-projects` links the report and the
   fix pull request `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
