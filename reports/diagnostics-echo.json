@@ -2,7 +2,8 @@
   "provider": "echo",
   "model": "echo",
   "mode": "offline",
-  "generated_at": "2026-11-29T23:17:11.142280+00:00",
+  "generated_at": "2026-12-09T00:57:48.663310+00:00",
+  "sdk_version": "0.1.25",
   "summary": {
     "probes": 18,
     "exercised": 15,
@@ -39,7 +40,7 @@
     {
       "name": "plain_turn",
       "status": "exercised",
-      "detail": "session fa853041937e406aa912c8446a4874c1, llm calls 3, tools called []"
+      "detail": "session e9241fa70cab4470b1cf65aaf0c739cc, llm calls 3, tools called []"
     },
     {
       "name": "session_id_pinning",
@@ -49,7 +50,7 @@
     {
       "name": "run_state_and_stats",
       "status": "exercised",
-      "detail": "run state completed, stats {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 2866}"
+      "detail": "run state completed, stats {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 361}"
     },
     {
       "name": "output_type_validation",
@@ -69,12 +70,12 @@
     {
       "name": "subagent_delegation",
       "status": "exercised",
-      "detail": "child session cdb1adf04ac544f8bf8ae2b2c4784ad3, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-0061d7c00c37"
+      "detail": "child session de54c0fc005941e09479373d192abc86, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-dde5a43eaee6"
     },
     {
       "name": "provider_error_path",
       "status": "exercised",
-      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_7d9aecbd."
+      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_69fd9118."
     },
     {
       "name": "turn_timeout_path",
@@ -107,8 +108,8 @@
       "issue_id": "ISS-101",
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
-      "session_id": "fa853041937e406aa912c8446a4874c1",
-      "run_id": "cbbacb1619064632a29ccd570d7e4472",
+      "session_id": "e9241fa70cab4470b1cf65aaf0c739cc",
+      "run_id": "061445cb4cee4b1fa643a2b61df149b3",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -117,7 +118,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 2866
+        "duration_ms": 361
       },
       "error": null,
       "error_kind": null,
@@ -139,7 +140,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "2866"
+        "elapsed_ms": "361"
       }
     },
     {
@@ -147,7 +148,7 @@
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
       "session_id": "probe-session-001",
-      "run_id": "57ab4a58c885479fbc13289af01bbc10",
+      "run_id": "d8f9b8ae094f44638c1b18b847e0d9a4",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -156,7 +157,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 3630
+        "duration_ms": 317
       },
       "error": null,
       "error_kind": null,
@@ -178,7 +179,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "3630"
+        "elapsed_ms": "317"
       }
     },
     {
@@ -207,8 +208,8 @@
       "issue_id": "ISS-101",
       "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
       "decision": null,
-      "session_id": "520650304248485188277fd46939f041",
-      "run_id": "b31741a7b3b84b4ca33f37cfe152b6a0",
+      "session_id": "6b52649a1f444eaaa04ac4b4b8cb424c",
+      "run_id": "215e9c7b0b764aea8458decf01cbbe6e",
       "run_state": "completed",
       "stats": {
         "input_tokens": 0,
@@ -217,7 +218,7 @@
         "llm_calls": 3,
         "tool_calls": 0,
         "tool_errors": 0,
-        "duration_ms": 4576
+        "duration_ms": 347
       },
       "error": null,
       "error_kind": null,
@@ -239,7 +240,7 @@
         "tool_loop_termination_reason": "model_final",
         "brain_status": "done",
         "finish_reason": "stop",
-        "elapsed_ms": "4576"
+        "elapsed_ms": "347"
       }
     },
     {
@@ -250,7 +251,7 @@
       "run_id": null,
       "run_state": null,
       "stats": {},
-      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_7d9aecbd.",
+      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_69fd9118.",
       "error_kind": "provider_error",
       "error_class": "ProviderError",
       "tools": [
@@ -294,6 +295,6 @@
     "Tool calls cannot be exercised with the echo provider: it answers with text and never requests a tool, so tool behaviour must be verified against a real provider.",
     "A config mistake raises UnknownProfileError, which is a ConfigError and not one of ProviderError, TurnTimeoutError or AgentOutputValidationError, so a caller that only catches the three public error classes still crashes on a wrong agent id.",
     "The SDK resolves its configuration from a file, not from constructor arguments, so an agent run needs a config path that contains the agent id in its catalog.",
-    "The `tool` decorator resolves argument annotations in the decorated function's module namespace, so a type that is not importable from that module raises a TypeError at decoration time [VERIFIED: local file /tmp/opencode/om/lib/python3.12/site-packages/openminion/tools/decorator.py]."
+    "The `tool` decorator resolves argument annotations in the decorated function's module namespace, so a type that is not importable from that module raises a TypeError at decoration time [VERIFIED: local file openminion/tools/decorator.py]."
   ]
 }

@@ -4,8 +4,11 @@ Everything the event asks for, in the order the checklist asks for it, ready to 
 Hackathon #5 pull request and into the DoraHacks build submission
 `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
 
-Replace the placeholder marked `TODO` before submitting. The fix pull request placeholder is
-filled: the upstream pull request is open.
+The Hackathon #5 pull requests go to `cortensor/community-projects`, one `apps/<name>/` folder per
+entry, titled `[Hackathon #5] feat(apps): add <name> (<version>, MIT, openminion==<version>)`
+`[VERIFIED: https://github.com/cortensor/community-projects/pulls]`.
+
+Replace the placeholder marked `TODO` before submitting: the demo video does not exist yet.
 
 ## Public project
 
@@ -18,6 +21,10 @@ filled: the upstream pull request is open.
 
 The lab is one workflow: triage one issue from a tracker. The SDK does the work, the project
 adds the receipt.
+
+The SDK is `openminion` 0.1.25. The live evidence below was recorded on 0.1.24, and the
+offline probe statuses are identical on both versions `[VERIFIED: local file
+reports/diagnostics-echo.json]`.
 
 1. `Agent(instructions=..., tools=[...], output_type=TriageDecision, session_id=...)` is built
    from an OpenMinion config file, so the SDK owns the provider, the runtime and the policy
@@ -99,6 +106,14 @@ Full note with the action for each finding: `docs/WHAT-WE-LEARNED.md`.
 6. A missing credential and a rejected request arrive as the same exception class, so the
    exception alone does not tell a caller whether the provider refused the request or was never
    configured `[VERIFIED: local file openminion/modules/llm/providers/factory.py]`.
+7. One read-only triage with one tool call costs 4 to 5 model calls and 11,501 to 16,042 input
+   tokens for an issue body of about 95 characters `[VERIFIED: local file
+   reports/diagnostics-live.json]`. In the 63 requests the bridge logged, every turn mixed
+   tool-loop calls (8,979 to 17,963 characters of system text each), a freshness-routing
+   classifier call (1,090) and a judge call (8,662 to 9,486), against 889 characters of our own
+   instructions `[VERIFIED: local file .openminion/logs/bridge-debug.jsonl, kept out of git;
+   reproduce with openminion-triage bridge --debug-log]`. We did not find a setting that skips
+   the classifier or the judge for a deterministic read-only workflow.
 
 What worked: `Agent`, `instructions`, `tools`, `forced_tools`, `session_id`, `output_type`,
 `run_state` and `stats` behave as documented, custom read-only tools are classified correctly
@@ -150,18 +165,22 @@ reads the value itself.
 
 The original bug this project found is reported upstream: the provider config cannot carry a
 custom request header, so a provider that needs one refuses every turn
-`[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The upstream maintainer
-verified the bug and confirmed the scope in the issue thread
-`[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and
-the fix pull request is open against `dev`
-`[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+`[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
 
-The reproduction is offline and needs no credential. The fix, the scope it committed to, and the
-validation evidence are in `docs/UPSTREAM-PR.md`.
+1. Report: issue 912, with an offline reproduction that needs no credential.
+2. Acknowledgement: the maintainer reproduced the bug independently at `a54d854c`, corrected
+   the report, and invited a bounded fix proposal
+   `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`.
+   Our scope proposal answered each requirement
+   `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`,
+   and the maintainer moved the issue to `status:contributor-in-progress`.
+3. Fix attempt: pull request 975 against `dev`
+   `[VERIFIED: https://github.com/openminion/openminion/pull/975]`. It received a
+   changes-requested review on 2026-12-03 and a follow-up review on 2026-12-04. It is not
+   merged. The review points and the revision are in `docs/UPSTREAM-PR.md`.
 
-The event asks for the fix pull request in a dedicated Hackathon #5 repository, and that
-repository address is not published yet, so the pull request still has to be mirrored there
-`[UNKNOWN: the Hackathon #5 repository address]`.
+The fix pull request lives in the OpenMinion repository, which is where the event asks for it;
+the Hackathon #5 pull request links the report and the fix pull request.
 
 ## Portal and Gemma4
 

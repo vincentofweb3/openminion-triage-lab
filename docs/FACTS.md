@@ -2,8 +2,8 @@
 
 ## Verified
 
-- The `openminion` package on PyPI resolves to version 0.1.24 in this environment
-  `[VERIFIED: local environment]`.
+- The `openminion` package resolves to version 0.1.25 in this environment; the live evidence was
+  recorded on 0.1.24 `[VERIFIED: local environment]`.
 - `Agent` accepts `instructions`, `output_type`, `agent_id`, `model`, `tools`, `forced_tools`,
   `handoffs`, `name`, `session_id`, `config_path` and `runtime`, and `Agent.run` accepts
   `session_id`, `thread_id`, `timeout_seconds`, `approval_callback` and `cancel_event`
@@ -119,22 +119,32 @@
   `[VERIFIED: https://github.com/openminion/openminion/issues/870]`, and the report that
   `output_type` does not advertise the schema to the provider
   `[VERIFIED: https://github.com/openminion/openminion/issues/853]`.
-- No upstream adapter reads a header list from the provider config, on the release 0.1.24 and
-  on the `dev` branch `[VERIFIED: local file
+- No upstream adapter reads a header list from the provider config, on the releases 0.1.24 and
+  0.1.25 and on the `dev` branch `[VERIFIED: local file
   openminion/modules/llm/providers/openai/adapter.py]`.
-- The upstream maintainer verified that bug at `a54d854c` and confirmed a bounded scope for the
-  fix in the issue thread `[VERIFIED:
-  https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`.
-- The fix pull request is open against `dev`, with the Base charter validator, the max file LOC
-  validator, ruff and the parsed-config-to-transport tests as evidence `[VERIFIED:
+- The upstream maintainer verified that bug at `a54d854c` and invited a bounded fix proposal,
+  calling it "a proposal invitation, not a contributor claim or approval" `[VERIFIED:
+  https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`. Our scope
+  proposal is `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`.
+- The fix pull request against `dev` received a changes-requested review on 2026-12-03 and a
+  follow-up review on 2026-12-04, and it is not merged `[VERIFIED:
   https://github.com/openminion/openminion/pull/975]`.
+- Hackathon #5 entries are pull requests to `cortensor/community-projects`; 61 were open on
+  2026-12-09 `[VERIFIED: https://github.com/cortensor/community-projects/pulls]`.
+
+- The judging weights are published: working functionality and useful outcome 25%, meaningful
+  OpenMinion SDK usage 20%, reproducibility and demo quality 20%, building-block findings and
+  improvement feedback 25%, relevance to Cortensor builder workflows 10%
+  `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
+- The submission deadline is 2026-12-18, Pacific Time `[VERIFIED:
+  https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
 
 ## Assumptions
 
 - The triage workflow, the issue corpus and the decision schema are this project's own design
   `[ASSUMPTION]`.
-- The weights of the "meaningful use" criterion are not published, so the mapping in
-  `docs/RUBRIC.md` is an interpretation `[ASSUMPTION]`.
+- The mapping in `RUBRIC.md` is our reading of the published criteria, not the judges' own
+  `[ASSUMPTION]`.
 - The local Ollama server belongs to this machine, not to this project, so its availability
   cannot be promised to a judge `[ASSUMPTION]`.
 - The bridge in this project is the shortest honest way to run the SDK against a Responses only
@@ -145,9 +155,10 @@
 
 - Whether a live provider accepts the `forced_tools` hint and the `TriageDecision` schema
   unchanged, with no protocol bridge in between `[UNKNOWN]`.
-- The behaviour of the Cortensor provider with custom tools, since no Cortensor endpoint was
-  reachable from this environment `[UNKNOWN]`.
-- Whether the judges weight the diagnostics report as heavily as the workflow itself
-  `[UNKNOWN]`.
+- The behaviour of the Cortensor Portal with custom tools. The SDK ships a `cortensor-portal`
+  setup preset for `https://api.cortensor.app/v1` with the key in `CORTENSOR_API_KEY`
+  `[VERIFIED: local file openminion/modules/llm/setup_catalog.py]`, and the endpoint answers
+  `401` without a key `[VERIFIED: local environment, 2026-12-09]`, but this project has no Portal
+  key `[UNKNOWN]`.
 - How a turn behaves when the task sidecar carries a `question_quote` that is the real pending
   clarification, because the bridge drops that field `[UNKNOWN]`.

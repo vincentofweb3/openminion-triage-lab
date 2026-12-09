@@ -12,8 +12,8 @@ The rules state that a simple, reliable agent is competitive
 | One repeatable workflow | One command, `openminion-triage run --issue ISS-101`, reads the record, classifies it, decides the next action, returns a validated decision and writes a run receipt | `src/openminion_triage/cli.py`, `reports/runs/` |
 | A real model-backed run | The whole corpus ran live against `gpt-6.2-sol`: five issues, five completed runs, five validated decisions, one `read_issue` call through the SDK registry per run, plus a successful `openminion doctor --check-turn` | `reports/runs/`, `reports/diagnostics-live.json` |
 | Building blocks tested | 18 probes with per-probe status and detail, a test that pins every offline status and a test that pins every live status | `reports/diagnostics-echo.json`, `reports/diagnostics-live.json`, `tests/test_probes.py`, `tests/test_live_report.py` |
-| Bugs and rough edges | Twelve rough edges recorded, each with a reproduction, most of them confirmed by an executed failure rather than by reading code | `AUDIT.md`, `docs/BUILDING-BLOCKS.md`, the rough edges section of both reports |
-| Reliability | 64 offline tests, ruff and strict mypy clean, no network needed for the test suite | `uv run pytest -q`, `uv run ruff check .`, `uv run mypy src` |
+| Bugs and rough edges | Thirteen rough edges recorded, each with a reproduction, most of them confirmed by an executed failure rather than by reading code | `AUDIT.md`, `docs/BUILDING-BLOCKS.md`, the rough edges section of both reports |
+| Reliability | 77 offline tests, ruff and strict mypy clean, no network needed for the test suite | `uv run pytest -q`, `uv run ruff check .`, `uv run mypy src` |
 | Submission package | A demo script, a building blocks note, a what we learned note with actionable product feedback, and a README that matches the checklist | `docs/DEMO.md`, `docs/BUILDING-BLOCKS.md`, `docs/WHAT-WE-LEARNED.md`, `README.md` |
 
 ## Deliberate choices

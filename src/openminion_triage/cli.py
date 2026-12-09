@@ -19,6 +19,7 @@ from .receipt import (
     default_receipt_path,
     load_receipt,
     receipt_to_markdown,
+    relink_receipt,
     write_receipt,
 )
 from .store import IssueStore
@@ -49,7 +50,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--session-id", default=None)
     run.add_argument("--model", default=None)
-    run.add_argument("--plain", action="store_true", help="Skip structured output validation.")
+    run.add_argument(
+        "--plain",
+        action="store_true",
+        help="Skip structured output validation on a live run.",
+    )
+    run.add_argument(
+        "--structured",
+        action="store_true",
+        help="Validate against TriageDecision on an offline run; the echo provider fails it.",
+    )
     run.add_argument("--force-tools", action="store_true")
     run.add_argument("--timeout", type=float, default=None)
     run.add_argument("--json", action="store_true")
@@ -71,6 +81,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     receipt = subparsers.add_parser("receipt", help="Print a run receipt as markdown.")
     receipt.add_argument("--in", dest="source", required=True)
+    receipt.add_argument(
+        "--relink",
+        action="store_true",
+        help="Recompute the claim links from the recorded tool observations, without "
+        "changing the file.",
+    )
 
     init = subparsers.add_parser("init-config", help="Write the offline echo provider config.")
     init.add_argument("--out", default=str(DEFAULT_OFFLINE_CONFIG))
@@ -132,18 +148,25 @@ def _resolve_config(args: argparse.Namespace) -> tuple[Path, bool]:
     return Path(candidate), False
 
 
+def wants_structured_output(*, live: bool, plain: bool, structured: bool) -> bool:
+    if plain:
+        return False
+    return live or structured
+
+
 def _cmd_run(args: argparse.Namespace, argv: list[str]) -> int:
     store = IssueStore.from_file(args.fixtures)
     config_path, live = _resolve_config(args)
     if not live and not config_path.exists():
         write_offline_config(config_path)
+    structured = wants_structured_output(live=live, plain=args.plain, structured=args.structured)
     run = run_triage(
         store,
         config_path,
         args.issue,
         session_id=args.session_id,
         model=args.model,
-        structured=not args.plain,
+        structured=structured,
         force_tools=args.force_tools,
         timeout_seconds=args.timeout,
     )
@@ -178,6 +201,13 @@ def _cmd_run(args: argparse.Namespace, argv: list[str]) -> int:
         print(f"  state     {run.run_state}")
         print(f"  tools     {run.tools}")
         print(f"  stats     {run.stats}")
+        if not structured:
+            print(
+                "  schema    not checked: the offline echo provider cannot emit a "
+                "TriageDecision, run with --live for a validated decision"
+                if not live
+                else "  schema    not checked (--plain)"
+            )
         if run.decision is not None:
             print(run.decision.to_markdown())
             _print_evidence_links(receipt_payload)
@@ -228,6 +258,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
         model=str(payload.get("model", "unknown")),
         mode=str(payload.get("mode", "offline")),
         generated_at=str(payload.get("generated_at", "")),
+        sdk_version=str(payload.get("sdk_version", "not recorded")),
     )
     for probe in payload.get("probes", []):
         report.record(
@@ -243,6 +274,8 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
 def _cmd_receipt(args: argparse.Namespace) -> int:
     payload = load_receipt(args.source)
+    if args.relink:
+        payload = relink_receipt(payload)
     print(receipt_to_markdown(payload))
     return 0
 

@@ -11,10 +11,10 @@ bridge so the SDK can talk to a gateway that only serves the OpenAI Responses AP
 
 | Command | Result |
 |---------|--------|
-| `uv sync --all-groups` | installed openminion 0.1.24 and the dev group |
-| `uv run pytest -q` | 64 tests passed |
+| `uv sync --all-groups` | installed openminion 0.1.25 and the dev group; the live evidence below was recorded on 0.1.24 |
+| `uv run pytest -q` | 77 tests passed |
 | `uv run ruff check .` | all checks passed |
-| `uv run mypy src` | success, no issues in 11 source files |
+| `uv run mypy src` | success, no issues in 12 source files |
 | `uv run openminion-triage probe --out reports/diagnostics-echo.json` | 18 probes: 15 exercised, 1 failed, 2 skipped; 6 agent runs |
 | `uv run openminion-triage probe --live --config .openminion/agents-agentrouter.json --out reports/diagnostics-live.json` | 18 probes: 16 exercised, 0 failed, 2 skipped; 6 agent runs |
 
@@ -145,7 +145,7 @@ against the upstream issue tracker, and that check changed what this project cla
 | 10 | The gateway used for the live run refuses a request that does not name a known client with `401 unauthorized_client_error`, and the SDK sends no such marker | the SDK has no way to send a custom request header, reported by this project as `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
 | 11 | The same gateway rejects an object `tool_choice` with `500 ... tool_choice of type string`, which is the shape the SDK uses to pin a single tool | a gateway shape difference, not an SDK defect |
 | 12 | The `output_type` schema is never advertised to the provider, so the caller has to state the schema in the instructions as well, and the validation error does not mention the schema | already reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/853]` |
-| 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, the upstream maintainer confirmed the scope `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull request is open `[VERIFIED: https://github.com/openminion/openminion/pull/975]` |
+| 13 | The provider config cannot carry a custom request header, so a provider that needs one refuses every turn | found by this project and reported upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`; the maintainer reproduced it and invited a bounded fix `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`; the fix pull request has a changes-requested review and is not merged `[VERIFIED: https://github.com/openminion/openminion/pull/975]` |
 
 Number 13 is the one original bug this project found. The reproduction is offline and needs no
 credential: a local server answers `401` unless the request carries a marker header, and the
@@ -170,8 +170,9 @@ provider config has no key that can add it.
    source repository, a README, one working example, the building blocks note and the
    what we learned note `[VERIFIED:
    https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
-3. Open the submission pull request against the dedicated Hackathon #5 repository, whose URL is
-   announced by the team `[UNKNOWN: the repository URL was not published on the event pages]`.
+3. Open the submission pull request against `cortensor/community-projects`, the Hackathon #5
+   repository, as an `apps/<name>/` folder; 61 entries were open there on 2026-12-09
+   `[VERIFIED: https://github.com/cortensor/community-projects/pulls]`.
 4. Optionally file the findings of `docs/WHAT-WE-LEARNED.md` as upstream OpenMinion issues, then
    wait for the team to acknowledge the report before opening the fix pull request, which is the
    order the event asks for `[VERIFIED:

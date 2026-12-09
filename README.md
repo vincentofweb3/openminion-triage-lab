@@ -20,7 +20,8 @@ tool call `[VERIFIED: local file reports/runs/]`.
 | Live probe list | 18 probes, 16 exercised, 0 failed, 2 skipped, 6 agent runs |
 | Offline probe list | 18 probes, 15 exercised, 1 failed, 2 skipped, 6 agent runs |
 | Rough edges found | 13, each with a reproduction, cross-checked against the upstream tracker |
-| Tests | 64, all offline, ruff and mypy strict clean |
+| Tests | 77, all offline, ruff and mypy strict clean |
+| SDK | `openminion` 0.1.25; the live evidence was recorded on 0.1.24 |
 | Cost to reproduce the offline path | no key, no network |
 
 The two skipped live probes are skipped for a recorded reason, not for convenience:
@@ -113,15 +114,30 @@ decision back to the tool call that produced the fact:
 issue ISS-101
   mode     offline
   provider echo / echo
-  session   2272066d3ab545e88af8241115f2f115
-  run id    3fbffd6214eb409099564af982f5c418
+  session   ddd0ffd9279345ce8611341fb668476b
+  run id    ae3d883a212a43f5ae178b76252e0028
   state     completed
   tools     ['read_issue', 'list_issues', 'issue_stats']
-  stats     {'input_tokens': 0, 'output_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, ...}
-  receipt   reports/runs/ISS-101-20261127T120000Z.json
+  stats     {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, ...}
+  schema    not checked: the offline echo provider cannot emit a TriageDecision, run with --live for a validated decision
+  reply     triage: Triage issue ISS-101: Crash on startup when the config file is missing. ...
+  receipt   reports/runs/ISS-101-<UTC timestamp>.json
 ```
 
-A claim that cannot be traced to a tool is printed as `unlinked`, never silently dropped.
+Offline, the echo provider repeats the prompt, so the run proves the SDK path (session, run id,
+run state, stats) but cannot produce a decision. `--structured` turns the schema check on
+offline, and it fails, which is the recorded `output_type_validation` failure. A live run checks
+the schema by default; `--plain` turns it off.
+
+A claim that cannot be traced to a tool is printed as `unlinked`, never silently dropped. A
+claim links as `verbatim` or `partial` when it repeats text from a tool result, and as `values`
+when it restates structured values from it: two or more of its labels, or a number together
+with the name of its field, such as "a 100% reproduction rate". Absence claims such as "the
+record does not report an outage" stay `unlinked`, because no tool result can show what is
+missing. `openminion-triage receipt --in <receipt> --relink` recomputes the links of a recorded
+receipt with the current linker without changing the file. Across the ten recorded live
+receipts that carry a decision, it links 38 of 41 claims, against 26 when they were recorded;
+the three left are the absence claims and one loose paraphrase.
 
 The whole demo is one command as well, and it is what the recording runs:
 
@@ -158,13 +174,15 @@ recorded in this environment:
 A probe that failed stays failed and a probe that could not be exercised stays skipped with the
 reason recorded. The thirteen rough edges, each with a reproduction, are in
 `docs/BUILDING-BLOCKS.md`. One of them is an original bug this project found and reported
-upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`, the upstream
-maintainer confirmed the scope `[VERIFIED:
+upstream `[VERIFIED: https://github.com/openminion/openminion/issues/912]`. The maintainer
+reproduced it independently and invited a bounded fix `[VERIFIED:
+https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`, our scope proposal
+is in the same thread `[VERIFIED:
 https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
-request is open against `dev` `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
-The fix, the scope it committed to and the validation evidence are in `docs/UPSTREAM-PR.md`. The
-other twelve were checked against the upstream tracker, and three of them were already reported
-there.
+request against `dev` received a changes-requested review on 2026-12-03
+`[VERIFIED: https://github.com/openminion/openminion/pull/975]`. It is not merged. The review
+points and how each one is answered are in `docs/UPSTREAM-PR.md`. The other twelve rough edges
+were checked against the upstream tracker, and three of them were already reported there.
 
 ## The submission package
 

@@ -5,7 +5,7 @@ description = "A reproducible OpenMinion triage lab: custom read-only tools, str
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7",
-    "openminion>=0.1.0,<0.2",
+    "openminion>=0.1.25,<0.2",
 ]
 
 [project.scripts]

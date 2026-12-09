@@ -26,6 +26,7 @@ class DiagnosticsReport:
     model: str = "unknown"
     mode: str = "offline"
     generated_at: str = ""
+    sdk_version: str = "not recorded"
     probes: list[Probe] = field(default_factory=list)
     runs: list[dict[str, Any]] = field(default_factory=list)
     rough_edges: list[str] = field(default_factory=list)
@@ -60,6 +61,7 @@ class DiagnosticsReport:
             "model": self.model,
             "mode": self.mode,
             "generated_at": self.generated_at,
+            "sdk_version": self.sdk_version,
             "summary": {
                 "probes": len(self.probes),
                 "exercised": self.exercised_count,
@@ -79,6 +81,7 @@ class DiagnosticsReport:
             f"- provider: `{self.provider}`",
             f"- model: `{self.model}`",
             f"- mode: `{self.mode}`",
+            f"- openminion: `{self.sdk_version}`",
             f"- probes: {len(self.probes)} ({self.exercised_count} exercised, "
             f"{self.failed_count} failed, {self.skipped_count} skipped)",
             f"- agent runs: {len(self.runs)}",

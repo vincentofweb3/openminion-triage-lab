@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .agent import TriageRun
+from .agent import TriageRun, sdk_version
 from .models import Issue
 from .observations import ObservationLog
 
@@ -57,6 +57,7 @@ def build_receipt(
         "evidence_links": [link.to_dict() for link in links],
         "tool_observations": [observation.to_dict() for observation in run.observations],
         "sdk": {
+            "version": sdk_version(),
             "session_id": run.session_id,
             "run_id": run.run_id,
             "run_state": run.run_state,
@@ -69,6 +70,26 @@ def build_receipt(
         "error_kind": run.error_kind,
         "error_class": run.error_class,
     }
+
+
+def relink_receipt(payload: dict[str, Any]) -> dict[str, Any]:
+    log = ObservationLog()
+    observations = payload.get("tool_observations", [])
+    for observation in observations if isinstance(observations, list) else []:
+        if not isinstance(observation, dict):
+            continue
+        log.record(
+            str(observation.get("tool", "")),
+            dict(observation.get("arguments") or {}),
+            dict(observation.get("facts") or {}),
+            str(observation.get("result_excerpt", "")),
+        )
+    claims = payload.get("claims", [])
+    claim_list = [str(claim) for claim in claims] if isinstance(claims, list) else []
+    relinked = dict(payload)
+    relinked["evidence_links"] = [link.to_dict() for link in log.link_claims(claim_list)]
+    relinked["evidence_links_relinked"] = True
+    return relinked
 
 
 def _claims(run: TriageRun) -> list[str]:
@@ -98,6 +119,7 @@ def receipt_to_markdown(payload: dict[str, Any]) -> str:
     sdk = payload.get("sdk", {}) if isinstance(payload.get("sdk"), dict) else {}
     lines.extend(
         [
+            f"- openminion: `{sdk.get('version', 'not recorded')}`",
             f"- session: `{sdk.get('session_id')}`",
             f"- run id: `{sdk.get('run_id')}`",
             f"- run state: `{sdk.get('run_state')}`",
@@ -109,15 +131,16 @@ def receipt_to_markdown(payload: dict[str, Any]) -> str:
         lines.append(decision_markdown)
     else:
         lines.append("no validated decision was produced")
-    lines.extend(
-        [
-            "",
-            "## Where each claim came from",
-            "",
-            "| Claim | Tool | Match |",
-            "|-------|------|-------|",
-        ]
-    )
+    lines.extend(["", "## Where each claim came from", ""])
+    if payload.get("evidence_links_relinked"):
+        lines.extend(
+            [
+                "The links below were recomputed from the recorded tool observations with the "
+                "current linker. The recorded receipt file is unchanged.",
+                "",
+            ]
+        )
+    lines.extend(["| Claim | Tool | Match |", "|-------|------|-------|"])
     links = payload.get("evidence_links", [])
     if isinstance(links, list):
         for link in links:

@@ -15,7 +15,9 @@ original bug this project found, and it is reported upstream with a self contain
 reproduction `[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
 
 Environment of every finding: `openminion` 0.1.24 from PyPI, Python 3.12.3, Linux
-`[VERIFIED: local environment]`.
+`[VERIFIED: local environment]`. The project now runs on 0.1.25, and the offline probe statuses
+are identical on both versions `[VERIFIED: local file reports/diagnostics-echo.json]`; the live
+findings have not been re-run on 0.1.25 `[UNKNOWN]`.
 
 The full evidence, with every status and every run, is in `docs/BUILDING-BLOCKS.md` and in
 `reports/diagnostics-live.json`.
@@ -195,15 +197,45 @@ Observed: the two requests carry the same header names, and the provider refuses
 send it. The provider config is a typed dataclass per provider, so this is a config field per
 provider plus one parser row, and the adapter merges the configured headers under its own.
 The report is upstream `[VERIFIED:
-https://github.com/openminion/openminion/issues/912]`, the upstream maintainer verified the bug
-and confirmed the scope `[VERIFIED:
-https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]`, and the fix pull
-request is open against `dev` `[VERIFIED:
-https://github.com/openminion/openminion/pull/975]`. The fix, the scope it committed to and the
-validation evidence are in `docs/UPSTREAM-PR.md`.
+https://github.com/openminion/openminion/issues/912]`. The maintainer reproduced the bug
+independently and invited a bounded fix `[VERIFIED:
+https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]`, and the fix pull
+request against `dev` received a changes-requested review on 2026-12-03 `[VERIFIED:
+https://github.com/openminion/openminion/pull/975]`. It is not merged. The review points and the
+revision are in `docs/UPSTREAM-PR.md`.
 
 This project hit the same wall as finding 4 and 5, which are gateway behaviours rather than
 SDK defects, but this one is inside the SDK: there is no configuration path for a header.
+
+## 8. A one-tool read-only turn costs four to five model calls
+
+**Severity: medium. Cost and latency, not correctness.**
+
+Each live triage reads one issue of about 95 characters with one tool call. The live probe
+runs recorded 4 to 5 LLM calls, 11,501 to 16,042 input tokens and 38.9 to 50.4 seconds per turn
+`[VERIFIED: local file reports/diagnostics-live.json]`.
+
+The bridge logged the 63 requests the SDK sent during the live work. Every turn mixed three
+kinds of call, and the system text of each kind dwarfs the 889 characters of our own
+instructions `[VERIFIED: local file .openminion/logs/bridge-debug.jsonl, kept out of git;
+reproduce with openminion-triage bridge --debug-log]`:
+
+| Call | Requests | System text per request |
+|------|----------|-------------------------|
+| tool loop, with the tool-calling contract | 33 | 8,979 to 17,963 characters |
+| judge, with safety, identity, task header, judge context, policy and budget sections | 15 | 8,662 to 9,486 characters |
+| freshness-routing classifier | 14 | 1,090 characters |
+
+The classifier runs as a fallback when the entry response carries no typed freshness contract,
+and it is skipped only for an empty request or an explicit `tool <name>` request `[VERIFIED:
+local file openminion/modules/brain/loop/orchestration.py]` `[VERIFIED: local file
+openminion/modules/brain/bootstrap/freshness_classify.py]`. We did not find a setting that
+skips the classifier or the judge.
+
+**Product feedback.** Report the calls of a turn by purpose in `stats`, so a builder sees where
+the tokens go without a proxy, and offer a lean profile for deterministic read-only workflows:
+no freshness classifier when the agent has no time-sensitive tool, and no judge call when
+`output_type` already validates the answer.
 
 ## What worked
 

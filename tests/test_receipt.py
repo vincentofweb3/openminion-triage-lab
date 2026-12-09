@@ -10,13 +10,18 @@ from openminion_triage.observations import ObservationLog
 from openminion_triage.receipt import (
     build_receipt,
     default_receipt_path,
+    load_receipt,
     receipt_to_markdown,
+    relink_receipt,
     write_receipt,
 )
 from openminion_triage.store import IssueStore
 from openminion_triage.tools import build_tools
 
 TURN_TIMEOUT_SECONDS = 300.0
+RECORDED_LIVE_RECEIPT = (
+    Path(__file__).resolve().parents[1] / "reports" / "runs" / "ISS-101-20261129T163407Z.json"
+)
 MOMENT = datetime(2026, 11, 27, 12, 0, tzinfo=UTC)
 
 
@@ -49,6 +54,7 @@ def test_the_receipt_records_the_issue_the_decision_and_the_sdk_facts(
     assert payload["sdk"]["stats"]["llm_calls"] >= 1
     assert payload["generated_at"].startswith("2026-11-27T12:00:00")
     assert payload["error"] is None
+    assert payload["sdk"]["version"].startswith("0.1.")
 
 
 def test_the_receipt_links_every_claim_back_to_a_tool(
@@ -115,3 +121,16 @@ def test_the_receipt_renders_as_markdown() -> None:
     assert "# Triage receipt ISS-101" in markdown
     assert "read_issue" in markdown
     assert "run state: `completed`" in markdown
+
+
+def test_relinking_a_recorded_live_receipt_links_every_claim_without_changing_it() -> None:
+    before = RECORDED_LIVE_RECEIPT.read_bytes()
+    recorded = load_receipt(RECORDED_LIVE_RECEIPT)
+    relinked = relink_receipt(recorded)
+    recorded_unlinked = [link for link in recorded["evidence_links"] if link["tool"] is None]
+    relinked_unlinked = [link for link in relinked["evidence_links"] if link["tool"] is None]
+    assert len(recorded_unlinked) == 2
+    assert relinked_unlinked == []
+    assert [link["claim"] for link in relinked["evidence_links"]] == recorded["claims"]
+    assert "recomputed from the recorded tool observations" in receipt_to_markdown(relinked)
+    assert RECORDED_LIVE_RECEIPT.read_bytes() == before

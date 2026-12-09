@@ -18,6 +18,7 @@ from .agent import (
     classify_error,
     read_config_identity,
     run_triage,
+    sdk_version,
     write_provider_config,
 )
 from .diagnostics import EXERCISED, FAILED, SKIPPED, DiagnosticsReport
@@ -505,6 +506,7 @@ def run_probes(
         model=model,
         mode="live" if live else "offline",
         generated_at=datetime.now(UTC).isoformat(),
+        sdk_version=sdk_version(),
     )
     issue_id = _first_issue_id(store)
 

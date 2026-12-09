@@ -16,7 +16,7 @@ uv run openminion-triage demo --issue ISS-101 --live \
 
 It prints five numbered steps: the corpus, the model backed run, the receipt, the diagnostics
 report and what we learned. It was rehearsed live in 59 seconds
-`[VERIFIED: local file .openminion/logs/demo-rehearsal.log]`.
+`[VERIFIED: local file .openminion/logs/demo-rehearsal.log, kept out of git]`.
 
 With no live config it falls back to the offline echo provider and says so on screen.
 
@@ -104,11 +104,13 @@ dropped.
 ## 1:40 - 2:20, the same run as evidence
 
 ```bash
-uv run openminion-triage receipt --in reports/runs/ISS-101-20261129T163407Z.json
+uv run openminion-triage receipt --in reports/runs/ISS-101-20261129T163407Z.json --relink
 ```
 
 Say: the receipt is the evidence. It holds the decision, the tool observations, the SDK facts
-and the claim to tool links for that exact run.
+and the claim to tool links for that exact run. `--relink` recomputes the links with the current
+linker, which also matches numbers and labels, and says so on screen; the recorded file does not
+change. All four claims of this run now trace back to the `read_issue` call.
 
 ## 2:20 - 2:50, the diagnostics report
 
@@ -144,20 +146,17 @@ Open the issue in the browser, on the report and on the maintainer's reply, then
 request.
 
 ```text
-report      https://github.com/openminion/openminion/issues/912
-scope       https://github.com/openminion/openminion/issues/912#issuecomment-7371247602
-pull request https://github.com/openminion/openminion/pull/975
+report        https://github.com/openminion/openminion/issues/912
+acknowledged  https://github.com/openminion/openminion/issues/912#issuecomment-7295339732
+pull request  https://github.com/openminion/openminion/pull/975
 ```
 
 Say: this project found one original bug in the SDK. The provider config could not carry a custom
 request header, so a provider that needs one refuses every turn. The report carries an offline
-reproduction that needs no credential. The maintainer verified the bug and confirmed a bounded
-scope in the thread. The fix pull request is open against `dev`, it reuses the header field the
-SDK already owns, it validates the names and values at the configuration boundary, and the
-adapter's own headers stay authoritative.
-
-If the pull request is still open when the video is recorded, say that it is open and awaiting
-review. Do not claim it is merged.
+reproduction that needs no credential. The maintainer reproduced it independently and invited a
+bounded fix. The fix pull request is against `dev`, and the maintainer's review asked for
+changes; say which review points the current revision answers, and say plainly that it is not
+merged.
 
 ## If the live provider is not reachable
 

@@ -6,14 +6,38 @@ fix pull request that follows it.
 | Artifact | Where |
 |----------|-------|
 | The upstream report | `[VERIFIED: https://github.com/openminion/openminion/issues/912]` |
-| The team acknowledgement and scope | `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]` |
+| The maintainer acknowledgement | `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7295339732]` |
+| Our scope proposal | `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7371247602]` |
 | The fix pull request | `[VERIFIED: https://github.com/openminion/openminion/pull/975]` |
 | The pull request link on the issue | `[VERIFIED: https://github.com/openminion/openminion/issues/912#issuecomment-7377452991]` |
 | The reproduction | `docs/BUILDING-BLOCKS.md`, rough edge 13 |
 
 The event asks for the report, then the team acknowledgement, then the fix pull request
 `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`. All
-three exist now.
+three exist. The maintainer's acknowledgement reproduced the bug and invited a bounded proposal;
+it says in its own words that it is "a proposal invitation, not a contributor claim or approval
+of an unsubmitted patch". After the proposal and the pull request, the maintainer moved the
+issue from `status:awaiting-contributor` to `status:contributor-in-progress`
+`[VERIFIED: https://github.com/openminion/openminion/issues/912]`.
+
+## Review status
+
+The pull request is not merged. It received a changes-requested review on 2026-12-03 at head
+`fc6c86d` and a follow-up review on 2026-12-04 at head `7d29219`, and the branch conflicts with
+the current `dev` `[VERIFIED: https://github.com/openminion/openminion/pull/975]`. The review
+found these defects, and each one is a claim in the earlier version of this page that did not
+hold. A revision that answers them, rebuilt on `dev` at `278d7978`, was force-pushed to the pull
+request branch on 2026-12-09 as head `f74de11f`, which has not been reviewed yet
+`[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+
+| Review point | What it means | How the local revision answers it |
+|--------------|---------------|-----------------------------------|
+| Root `headers` given as a list or an integer is silently turned into `{}`, and the validator strips names and values before checking them, so a CRLF at either end and a NUL in a value pass | reject malformed input at the boundary, before any coercion or trimming, and never filter entries silently in the adapter helper | the root parser stores the mapping exactly as written; one validator checks it unstripped at the LLMCTL `ProviderConfig` boundary and again in the adapter merge, and never drops an entry |
+| An OpenRouter request carries both the configured `x-title` and `http-referer` and the adapter's own `X-Title` and `HTTP-Referer` | apply the collision rule after every adapter-owned header is present | each call site merges after its last owned header, so OpenRouter app headers win on `complete` and `stream` |
+| The committed tests exercise the OpenAI `complete` path only | add request-capture tests for every changed adapter and stream path, the OpenRouter collision, malformed root input, and value-free rejection messages | 81 tests capture the outgoing request on eleven adapter paths and cover the collision, fifteen malformed inputs rejected by the validator, the LLMCTL config, the adapter and the root runtime chain, and trace redaction |
+| `make lint` fails five method size gates: Cortensor `complete` 173 > 169, Ollama `complete` 134 > 130, OpenAI `complete` 280 > 277, OpenRouter `complete` 211 > 208, OpenRouter `stream` 101 > 100 | make the change smaller inside the existing owners, without raising a limit, adding forwarding helpers or compressing statements | every call-site change replaces one line with one line; OpenAI `complete` shrinks from 277 to 274 and its baseline is lowered |
+| The shared provider base dataclass is an unrelated restructuring | keep the scope to configured request headers, or give a concrete compatibility rationale | the base now moves one field only, `http_connection_reuse_enabled`, which all seven providers share with the same default; the rationale is below |
+| The pull request body claims equal root and LLM rejection and authoritative case-insensitive adapter headers | correct the body so it states only what the tests exercise | a new body draft states each behavior next to the test that shows it |
 
 ## What the bug is
 
@@ -62,96 +86,109 @@ any generic transport framework.
 
 ## What the fix does
 
-- `src/openminion/base/config/providers.py`: one shared base dataclass for the provider fields
-  every provider has, with the new `headers: dict[str, str]` field on it. The seven provider
-  dataclasses inherit it, so the file gets shorter.
-- `src/openminion/base/config/parser/providers.py`: the parser reads a `headers` mapping and
-  the serializer writes it back from the dataclass.
-- `src/openminion/modules/llm/config.py`: `ProviderConfig.headers` validates names and values at
-  the configuration boundary. Invalid field names, non-string values, values with line breaks and
-  case-insensitive duplicate names raise `INVALID_ARGUMENT`, and the header value is never part of
-  the message or the details.
-- `src/openminion/modules/llm/providers/message_payloads.py`: `_resolve_config_headers` reads the
-  mapping from a provider payload, and `_merge_config_headers` merges it under the adapter-owned
-  headers with case-insensitive collision handling.
-- The openai, anthropic, openrouter, cortensor and ollama adapters merge the configured headers
-  under their own, so `Authorization` and `Content-Type` stay with the adapter. Groq and Cerebras
-  inherit the openai adapter.
-- `tests/llm/test_provider_config_headers.py`: eleven parsed-config-to-transport tests.
+This describes head `f74de11f`, not the head the review saw
+`[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
 
-The first local attempt was written before the maintainer corrected the scope, and the patch was
-rewritten against the confirmed scope and the current `dev` head `75575ce`.
+- `src/openminion/modules/llm/config.py`: `validate_provider_headers` checks a mapping exactly as
+  written. It rejects a non-mapping, a name that is not an HTTP field name, a value that is not a
+  string, a value that is not printable ASCII (a tab inside is allowed) or has leading or trailing
+  space or tab, and two names that are equal ignoring case. The error is `INVALID_ARGUMENT` and names the header, or
+  its position when the name itself is bad, never the value. `ProviderConfig.headers` runs it
+  before any parsing.
+- `src/openminion/modules/llm/providers/message_payloads.py`: `_with_config_headers` is the one
+  merge owner. It validates again, then lets every adapter-owned name win ignoring case. It
+  never drops a malformed entry silently.
+- The adapters call it where they already pass their headers, one line for one line: OpenAI
+  `complete` and `stream` (which also serve Groq and Cerebras), OpenRouter `complete` and
+  `stream` after the app headers, Anthropic's existing `_headers`, Ollama `complete`, and both
+  Cortensor request modes. OpenAI gains a `_headers` owner in the shape Anthropic already has, so
+  `complete` gets shorter instead of longer.
+- `src/openminion/base/config/providers.py` and `parser/providers.py`: the root config carries
+  `headers` as written, with no coercion, and writes it back unchanged.
+- `tests/llm/test_provider_config_headers.py`: 81 tests that capture the outgoing request.
+- `CHANGELOG.md` and `docs/getting-started.md` describe the field, the checks, the collision rule
+  and what the request trace redacts.
+
+Model listing, metadata routes, Ollama setup discovery, retries and any generic transport hook
+stay out, as the scope comment says.
 
 ## Why the diff touches `base/`
 
-The provider config is a typed dataclass per provider, so a new config field is a `base/` change,
-and the Base charter holds a LOC ceiling that the current tree sits exactly on. The shared base
-dataclass pays for the new field: `base/config/providers.py` goes from 143 to 127 lines,
-`base/config/parser/providers.py` from 210 to 202, and the Base area from 9596 to 9572 against the
-ceiling of 9596. The two baseline rows are lowered as the validator asks.
+The adapters receive root settings through `dataclasses.asdict` of the root provider dataclass,
+so `headers` has to be a dataclass field, and the Base charter holds both an area ceiling (the
+tree sits at 9596 of 9596) and a per-file ratchet that forbids either provider file from growing.
 
-The alternative the maintainers may prefer is a different shape, for example one provider config
-object that owns the shared fields, or a request level header hook. The fix here is the smallest
-one that keeps the documented config file flow working, and the scope comment says so.
+The revision pays for the field by moving the one field all seven providers already share with
+the same default, `http_connection_reuse_enabled`, into a keyword-only `SharedProviderConfig`
+that also holds `headers`. Keyword-only keeps the positional order of every other field the
+same. The parser lists that shared field once instead of seven times. The result:
+`base/config/providers.py` goes from 143 to 142 lines, `parser/providers.py` from 210 to 209, and
+the Base area from 9596 to 9594, with both ratchet rows lowered as the validator asks.
+
+The compatibility cost is that `http_connection_reuse_enabled` and `headers` are keyword-only in
+the constructors of seven exported classes. No caller in `src` or `tests` builds them
+positionally, `dataclasses.replace` and `asdict` callers do not depend on field order, and the
+persisted config is written from the parser's field list, not from the dataclass order. The
+release note says so.
 
 ## Validation evidence
 
-Run on `dev` at `75575ce` with the patch applied.
+Run on 2026-12-09 on `dev` at `278d7978` with the revision applied, before it was committed as
+`f74de11f`, in a local Python 3.11 environment with the `dev` extras `[VERIFIED: local run,
+openminion dev 278d7978 plus the revision]`. `make` is not installed here, so each step of `make lint` was run directly. The
+evidence the earlier version of this page showed was for the reviewed head, and the review found
+that head failing five method size gates, so it no longer applies.
 
 ```text
-$ PYTHONPATH=src .venv/bin/python -m pytest tests/llm/test_provider_config_headers.py -q
-11 passed in 0.61s
+$ pytest tests/llm/test_provider_config_headers.py -q
+81 passed
 
-$ PYTHONPATH=src .venv/bin/python -m pytest tests/llm tests/base -q
-968 passed, 1 failed in 76.46s (0:01:16)
+$ pytest -q -m "<make test-ci markers>" tests/llm tests/base
+1040 passed, 1 deselected
 
-$ .venv/bin/ruff check src tests
-All checks passed!
+$ pytest -q -m "<make test-ci markers>" tests
+3 failed, 22858 passed, 26 skipped, 1793 deselected, 1 xfailed in 5115.29s
 
-$ .venv/bin/ruff format --check src tests
-5039 files already formatted
+$ ruff check . && ruff format --check .
+clean
 
-$ PYTHONPATH=src .venv/bin/python scripts/validate/base_charter.py
-[OK] Result
-  - base layout, dependency direction, and monotonic budgets match the charter.
-{"base_loc": 9572, "base_loc_limit": 9596, "ok": true, ...}
-
-$ PYTHONPATH=src .venv/bin/python scripts/validate/max_file_loc.py
-[OK] Result
-  - max-file-LOC baseline is clean.
-
-$ PYTHONPATH=src .venv/bin/python -m scripts.validate.pydantic_extra_allow_audit
-[OK] Result
-  - all extra="allow" declarations match the checked-in allowlist.
+$ every make lint step, run one by one
+49 pass, 1 fail (openminion_eval_layout)
+base_charter: base_loc 9594 of 9596; method_loc, max_file_loc,
+pydantic_extra_allow_audit, module_cycles, mypy_error_budget: pass
 ```
 
-The one failure in `tests/llm` and `tests/base` is
-`tests/llm/providers/behavior/test_pbpgh_05_bounded_extension_proof.py`, which expects a proof
-artifact at a path that resolves outside this checkout. It fails the same way without the patch
-`[VERIFIED: local run on the same checkout with the patch removed]`.
+All three test failures happen on `dev` without the revision too, run from the same tests against
+a `git archive` export of `dev`'s `src`:
 
-Two checks are not clean in this environment, and were not clean before the patch either:
-`scripts.validate.mypy_error_budget` counts 4286 whole-tree errors against a baseline of 4282
-because the optional extras are not installed here, and the patch lowers that count to 4277. The
-full `tests` run is reported in the pull request description.
+- The Docker lab test expects `/usr/bin/docker`, and this WSL machine has Docker Desktop's binary
+  under `/mnt/wsl`. It fails identically on `dev`.
+- The inline-approval replay test ends in `BrainState.ERROR`. It fails identically on `dev`.
+- The turn-deadline test gives the agent one second to reach a tool. In five idle reruns it
+  passed 3 of 5 with the revision and 4 of 5 on `dev`. The added merge costs about one
+  microsecond per request when no headers are configured, so this is a pre-existing timing flake.
 
-The same reproduction, run against the patched source, now passes:
+`openminion_eval_layout` needs an `openminion-eval` checkout under `.deps/` or next to the
+repository, and there is none on this machine.
 
-```text
---- with a headers block
-    run_state: completed
-    text: 'triage: ok'
-    marker header received: True
-    header names: ['accept', 'accept-encoding', 'authorization', 'connection', 'content-length',
-                   'content-type', 'host', 'user-agent', 'x-client-marker']
-```
+The reproduction from the issue, run through the SDK `Agent` against a local server that answers
+401 unless the marker header is present:
+
+| Case | `dev` at `278d7978` | With the revision |
+|------|---------------------|-------------------|
+| No `headers` block | 401, no marker | 401, no marker |
+| `providers.openai.headers` with the marker | 401, marker never sent | `run_state: completed`, marker on every request |
+| The marker value ending in CRLF | block silently dropped, 401 | `LLMCtlError` naming the rule, not the value, and no request sent |
 
 ## What is still open
 
-- The pull request is open and waiting for the maintainer review and the hosted CI result
-  `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
-- The event asks for the fix pull request in a dedicated Hackathon #5 repository. That repository
-  address is not published yet, so the pull request cannot be mirrored there yet
-  `[UNKNOWN: the Hackathon #5 repository address]`.
-- The upstream release on PyPI is 0.1.24 and the patch was written against `dev`
+- The revision is pushed as `f74de11f`, the pull request body was rewritten for it, and a
+  point by point reply to the review was posted on 2026-12-09
+  `[VERIFIED: https://github.com/openminion/openminion/pull/975#issuecomment-7546985638]`.
+  The pull request is waiting for a new review and is not merged, and it reported no CI checks
+  right after the push `[VERIFIED: https://github.com/openminion/openminion/pull/975]`.
+- The fix pull request belongs in the OpenMinion repository, which is where the event asks for
+  it; the Hackathon #5 pull request in `cortensor/community-projects` links the report and the
+  fix pull request `[VERIFIED: https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5]`.
+- The upstream release on PyPI is 0.1.25 and the patch targets `dev`
   `[VERIFIED: https://pypi.org/project/openminion/]`.

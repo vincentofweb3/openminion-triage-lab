@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -73,6 +74,13 @@ class TriageRun:
             "observations": [observation.to_dict() for observation in self.observations],
             "metadata": self.metadata,
         }
+
+
+def sdk_version() -> str:
+    try:
+        return version("openminion")
+    except PackageNotFoundError:
+        return "unknown"
 
 
 def classify_error(error: BaseException) -> str:

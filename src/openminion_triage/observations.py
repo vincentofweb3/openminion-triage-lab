@@ -6,14 +6,34 @@ from dataclasses import dataclass, field
 from typing import Any
 
 CONTENT_WORD = re.compile(r"[a-z0-9]{4,}")
+CLAIM_NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(%?)")
+FIELD_WORD_MIN_LENGTH = 4
 VERBATIM_MIN_LENGTH = 8
 PARTIAL_MIN_OVERLAP = 2
 PARTIAL_MIN_COVERAGE = 0.5
+NUMBER_WORDS = {
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+}
+VALUES_MIN_LIST_ITEMS = 2
+VALUES_MIN_LIST_COVERAGE = 0.5
 
 MATCH_VERBATIM = "verbatim"
+MATCH_VALUES = "values"
 MATCH_PARTIAL = "partial"
 MATCH_NAMED = "named"
 MATCH_NONE = "none"
+
+MATCH_RANK = {MATCH_VERBATIM: 4, MATCH_VALUES: 3, MATCH_PARTIAL: 2, MATCH_NAMED: 1}
 
 
 @dataclass
@@ -85,6 +105,75 @@ def _fact_strings(facts: dict[str, Any]) -> list[str]:
     return values
 
 
+def _fact_lists(facts: dict[str, Any]) -> list[list[str]]:
+    return [
+        [item for item in value if isinstance(item, str) and item.strip()]
+        for value in facts.values()
+        if isinstance(value, list)
+    ]
+
+
+def _fact_numbers(facts: dict[str, Any]) -> list[tuple[str, float]]:
+    numbers: list[tuple[str, float]] = []
+    for key, value in facts.items():
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, int | float):
+            numbers.append((str(key), float(value)))
+        elif isinstance(value, dict):
+            numbers.extend(_fact_numbers(value))
+    return numbers
+
+
+def claim_numbers(claim: str) -> set[float]:
+    numbers: set[float] = set()
+    for digits, percent in CLAIM_NUMBER.findall(claim):
+        value = float(digits)
+        numbers.add(value / 100 if percent else value)
+    for word in re.findall(r"[a-z]+", claim.lower()):
+        if word in NUMBER_WORDS:
+            numbers.add(float(NUMBER_WORDS[word]))
+    return numbers
+
+
+def _claim_names_word(claim_words: set[str], word: str) -> bool:
+    return any(candidate.rstrip("s") == word.rstrip("s") for candidate in claim_words)
+
+
+def _claim_names_field(claim_words: set[str], key: str) -> bool:
+    field_words = [
+        word
+        for word in re.split(r"[^a-z0-9]+", key.lower())
+        if len(word) >= FIELD_WORD_MIN_LENGTH
+    ]
+    return any(_claim_names_word(claim_words, word) for word in field_words)
+
+
+def _list_items_named(claim: str, items: list[str]) -> int:
+    claim_normalized = claim.lower()
+    named = 0
+    for item in items:
+        pattern = rf"(?<![a-z0-9]){re.escape(item.lower().strip())}(?![a-z0-9])"
+        if re.search(pattern, claim_normalized):
+            named += 1
+    return named
+
+
+def values_match(claim: str, facts: dict[str, Any]) -> bool:
+    for items in _fact_lists(facts):
+        named = _list_items_named(claim, items)
+        if named >= VALUES_MIN_LIST_ITEMS and named / len(items) >= VALUES_MIN_LIST_COVERAGE:
+            return True
+    stated = claim_numbers(claim)
+    if not stated:
+        return False
+    claim_words = set(re.findall(r"[a-z0-9]+", claim.lower()))
+    return any(
+        value in stated and _claim_names_field(claim_words, key)
+        for key, value in _fact_numbers(facts)
+    )
+
+
 class ObservationLog:
     def __init__(self) -> None:
         self._observations: list[ToolObservation] = []
@@ -121,7 +210,7 @@ class ObservationLog:
             kind = self._best_kind(claim, observation)
             if kind is None:
                 continue
-            rank = {MATCH_VERBATIM: 3, MATCH_PARTIAL: 2, MATCH_NAMED: 1}[kind]
+            rank = MATCH_RANK[kind]
             if rank <= best_rank:
                 continue
             best_rank = rank
@@ -146,6 +235,8 @@ class ObservationLog:
         }
         if MATCH_VERBATIM in kinds:
             return MATCH_VERBATIM
+        if values_match(claim, observation.facts):
+            return MATCH_VALUES
         if MATCH_PARTIAL in kinds:
             return MATCH_PARTIAL
         if observation.tool.lower() in claim.lower():

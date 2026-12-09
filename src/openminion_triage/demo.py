@@ -70,6 +70,7 @@ def _print_report_header(path: Path) -> None:
         model=str(payload.get("model", "unknown")),
         mode=str(payload.get("mode", "offline")),
         generated_at=str(payload.get("generated_at", "")),
+        sdk_version=str(payload.get("sdk_version", "not recorded")),
     )
     for probe in payload.get("probes", []):
         report.record(
